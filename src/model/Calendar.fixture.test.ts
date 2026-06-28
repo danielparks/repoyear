@@ -28,6 +28,25 @@ function getLastDate(contributions: Contributions[]): Date {
   );
 }
 
+test("Calendar summary data should match specific data", () => {
+  const calendar = Calendar.fromContributions({
+    gitHub: extraWeekContributions,
+    endDate: getLastDate(extraWeekContributions),
+  });
+
+  for (const day of calendar.days) {
+    const specific = day.knownContributionCount();
+    // contributionCount may be null if there is no summary data, but in that
+    // case there should be no specific data. The assert message will show that
+    // the summary count is null in that case.
+    expect(
+      day.contributionCount ?? 0,
+      `Day ${day.dateString()} has more specific contributions (${specific})` +
+        ` than summary (${day.contributionCount})`,
+    ).toBeGreaterThanOrEqual(specific);
+  }
+});
+
 // ----------------------------------------------------------------------------
 // Extra-week handling
 // ----------------------------------------------------------------------------
