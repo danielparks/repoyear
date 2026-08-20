@@ -59,6 +59,6 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "happy-dom",
-    include: ["**/*.vitest.?(c|m)[jt]s?(x)"],
+    include: ["src/**/*.test.?(c|m)[jt]s?(x)"],
   },
 });

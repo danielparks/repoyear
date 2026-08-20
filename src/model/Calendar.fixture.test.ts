@@ -1,7 +1,7 @@
 /**
  * Integration tests using real GitHub API fixture data.
  */
-import { assert, assertEquals } from "@std/assert";
+import { assert, expect, test } from "vitest";
 
 import threeYearFixture from "../__fixtures__/github-3-years.json" with { type: "json" };
 import extraWeekFixture from "../__fixtures__/github-extra-week.json" with { type: "json" };
@@ -34,7 +34,7 @@ function getLastDate(contributions: Contributions[]): Date {
 
 // The extra-week fixture has commits for 2025-03-30 through 2025-04-05, but no
 // summary calendar data for those days. Those dates should be silently dropped.
-Deno.test("Calendar should not create days from specific events outside summary range", () => {
+test("Calendar should not create days from specific events outside summary range", () => {
   const summaryStart = getFirstDate(extraWeekContributions);
 
   let found = false;
@@ -48,7 +48,10 @@ Deno.test("Calendar should not create days from specific events outside summary 
       }
     }
   }
-  assert(found, `No commits before first summary day (${summaryStart})`);
+  assert(
+    found,
+    `No commits before first summary day (${String(summaryStart)})`,
+  );
 
   const calendar = Calendar.fromContributions({
     gitHub: extraWeekContributions,
@@ -56,12 +59,11 @@ Deno.test("Calendar should not create days from specific events outside summary 
   });
   for (const day of calendar.days) {
     if (day.date < summaryStart) {
-      assertEquals(
+      expect(
         day.knownContributionCount(),
-        0,
-        `Day ${day.dateString()} (before ${summaryStart}) should have no ` +
+        `Day ${day.dateString()} (before ${String(summaryStart)}) should have no ` +
           "specific contributions",
-      );
+      ).toStrictEqual(0);
     }
   }
 });
@@ -72,7 +74,7 @@ Deno.test("Calendar should not create days from specific events outside summary 
 
 // Three years of data loaded in sequence should produce a calendar that spans
 // the full date range of all three year summaries.
-Deno.test("Calendar should span all years when loading multi-year data", () => {
+test("Calendar should span all years when loading multi-year data", () => {
   const expectedStart = getFirstDate(threeYearContributions);
   const expectedEnd = getLastDate(threeYearContributions);
   const calendar = Calendar.fromContributions({
@@ -106,7 +108,7 @@ Deno.test("Calendar should span all years when loading multi-year data", () => {
 
 // Days at year boundaries should have summary data from both adjacent year
 // queries — specifically the day before and after each boundary.
-Deno.test("Calendar should have summary data for year-boundary days", () => {
+test("Calendar should have summary data for year-boundary days", () => {
   const expectedEnd = getLastDate(threeYearContributions);
   const daysByDate = Calendar.fromContributions({
     gitHub: threeYearContributions,
@@ -133,7 +135,7 @@ Deno.test("Calendar should have summary data for year-boundary days", () => {
 
 // Loading the same year twice (simulating re-fetch) should not double the
 // contribution counts at year boundaries where summaries overlap.
-Deno.test("Calendar should not double-count contributions at year boundaries", () => {
+test("Calendar should not double-count contributions at year boundaries", () => {
   const expectedEnd = getLastDate(threeYearContributions);
   const daysByDate = Calendar.fromContributions({
     gitHub: threeYearContributions,

@@ -5,7 +5,7 @@ This directory contains fixture data for testing.
 ## `github.json`
 
 This file contains sample GitHub contributions data used by the smoke test in
-[`App.vitest.tsx`].
+[`App.test.tsx`].
 
 ## `github-extra-week.json`
 
@@ -19,10 +19,10 @@ To update the fixture with real data from GitHub:
 
 ```sh
 # Using your own GitHub account (recommended)
-GITHUB_READONLY_TOKEN=ghp_your_token_here deno run generate:fixture
+GITHUB_READONLY_TOKEN=ghp_your_token_here pnpm generate:fixture
 
 # Or for a specific user
-GITHUB_READONLY_TOKEN=ghp_your_token_here deno run generate:fixture username
+GITHUB_READONLY_TOKEN=ghp_your_token_here pnpm generate:fixture username
 ```
 
 You can use either `GITHUB_READONLY_TOKEN` or `GITHUB_TOKEN`; the `gh` tool uses
@@ -41,5 +41,5 @@ Alternatively, you may use a fine-grained personal access token if you want to
 grant access to private repositories. See the [RepoYear README.md] for
 information about what permissions to grant.
 
-[`App.vitest.tsx`]: ../App.vitest.tsx
+[`App.test.tsx`]: ../App.test.tsx
 [RepoYear README.md]: ../../README.md#github-token-access

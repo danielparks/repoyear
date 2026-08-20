@@ -4,13 +4,8 @@ export default defineConfig({
   printWidth: 80,
   sortImports: true,
   ignorePatterns: [
+    "/pnpm-lock.yaml",
     "**/*.svg",
-
-    // Dropshot generated files
-    "/src/api/Api.ts",
-    "/src/api/http-client.ts",
-    "/src/api/util.ts",
-    "/src/api/openapi.json",
 
     // Generated fixtures
     "/src/__fixtures__/*.json",

@@ -1,0 +1,29 @@
+{
+  "name": "repoyear-backend",
+  "version": "0.8.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "build": "tsdown",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.6",
+    "@octokit/oauth-methods": "^6.0.5",
+    "@octokit/request-error": "^7.1.2",
+    "commander": "^15.0.0",
+    "hono": "^4.13.23",
+    "jsonc-parser": "^3.3.1",
+    "repoyear-api": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

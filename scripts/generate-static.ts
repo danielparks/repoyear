@@ -1,4 +1,7 @@
-#!/usr/bin/env -S deno run --allow-read --allow-write --allow-net --allow-env
+#!/usr/bin/env node
+
+import { readFile, rename, writeFile } from "node:fs/promises";
+import process from "node:process";
 
 import { type Contributions, GitHub } from "../src/github/api.ts";
 import { getQueryHash, STATIC_DATA_SCHEMA_VERSION } from "../src/staticData.ts";
@@ -24,7 +27,7 @@ Options:
  * Parses command-line arguments.
  */
 function parseArgs(): Args {
-  const args = Deno.args;
+  const args = process.argv.slice(2);
   let username = "";
   let tokenFile = ".github-token";
   let verbose = false;
@@ -34,7 +37,7 @@ function parseArgs(): Args {
     const arg = args[i];
     if (arg === "--help") {
       console.log(USAGE);
-      Deno.exit(0);
+      process.exit(0);
     } else if (arg === "--verbose" || arg === "-v") {
       verbose = true;
     } else if (arg === "--token-file" || arg === "-t") {
@@ -61,7 +64,7 @@ function parseArgs(): Args {
 
   if (!username) {
     console.error(USAGE);
-    Deno.exit(1);
+    process.exit(1);
   }
 
   return { username, tokenFile, verbose, outputFile };
@@ -71,7 +74,7 @@ function parseArgs(): Args {
  * Reads a GitHub personal access token from a file.
  */
 async function readToken(tokenFile: string): Promise<string> {
-  const token = (await Deno.readTextFile(tokenFile)).trim();
+  const token = (await readFile(tokenFile, "utf8")).trim();
   if (!token) {
     throw new Error(`Token file ${tokenFile} is empty`);
   }
@@ -114,10 +117,14 @@ async function atomicWrite(path: string, content: string) {
 
   while (true) {
     try {
-      await Deno.writeTextFile(tempPath, content, { createNew: true });
+      await writeFile(tempPath, content, { flag: "wx" });
       break;
     } catch (error: unknown) {
-      if (error instanceof Deno.errors.AlreadyExists) {
+      if (
+        error instanceof Error &&
+        "code" in error &&
+        error.code === "EEXIST"
+      ) {
         attempt++;
         tempPath = `${path}.temp_${attempt.toString()}`;
       } else {
@@ -126,7 +133,7 @@ async function atomicWrite(path: string, content: string) {
     }
   }
 
-  await Deno.rename(tempPath, path);
+  await rename(tempPath, path);
 }
 
 async function main() {
@@ -153,9 +160,8 @@ async function main() {
     }
   } catch (error) {
     console.error("Error:", error instanceof Error ? error.message : error);
-    Deno.exit(1);
+    process.exit(1);
   }
-  Deno.exit(0);
 }
 
-main();
+await main();
