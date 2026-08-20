@@ -24,7 +24,7 @@ GitHub. Another user’s contributions can be shown by passing `?user=username`.
 ### Authenticated mode
 
 Configuration of the frontend is via environment variables when running
-`deno run dev` or `deno run build`:
+`pnpm dev` or `pnpm build`:
 
 - `VITE_GITHUB_CLIENT_ID`: The GitHub client ID for this app (from
   [GitHub app settings]).
@@ -55,7 +55,9 @@ to `http://frontend/api/health` should be proxied to
 ### Static mode
 
 Static mode doesn’t use a backend server, but the data file does need to be
-updated periodically. `scripts/generate-static.ts` takes care of that:
+updated periodically. `scripts/generate-static.ts` takes care of that (run it with
+`node scripts/generate-static.ts`, or build a self-contained copy with
+`pnpm build:scripts`):
 
 - `--token-file PATH`: A file containing only a [GitHub personal access token]
   (either classic of fine-grained) configured to allow read-only access to the
@@ -89,17 +91,12 @@ permissions are needed:
 
 ## Stack
 
-This is a TypeScript and React app with a simple Rust backend built on
-[Dropshot]. Dropshot provides automatic OpenAPI support, which enables
-compile-time type checking of calls across the API boundary.
-
-### Likely incompatible
-
-- **Systemd socket activation.** Dropshot takes a `SocketAddr` as configuration
-  then binds a `TcpListener`. In order to use [systemd socket activation], e.g.
-  with [systemd_socket], we need to pass Dropshot an already bound
-  `TcpListener`, or some sort of generic that supports
-  `systemd_socket::SocketAddr`. This would require changes to Dropshot.
+This is a TypeScript and React app with a TypeScript/Node backend built on
+[Hono]. The API's request and response types are [Zod] schemas in
+[`shared/`](shared), imported by both the frontend and the backend. The backend
+validates requests with them, and the frontend validates responses, so
+changes are type checked across the API boundary and mismatched versions are
+detected at runtime.
 
 ## Alternatives
 
@@ -140,6 +137,5 @@ terms or conditions.
 [CORS]: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
 [.env.example]: .env.example
 [GitHub personal access token]: https://github.com/settings/personal-access-tokens
-[Dropshot]: https://docs.rs/dropshot/latest/dropshot/
-[systemd socket activation]: https://www.freedesktop.org/software/systemd/man/latest/sd_listen_fds.html
-[systemd_socket]: https://docs.rs/systemd_socket/latest/systemd_socket/
+[Hono]: https://hono.dev/
+[Zod]: https://zod.dev/

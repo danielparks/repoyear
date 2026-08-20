@@ -29,27 +29,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          cache: true
+          node-version: 26
+          cache: pnpm
 
-      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
-        with:
-          toolchain: stable
-          components: clippy
-
-      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
-        with:
-          toolchain: nightly
-          components: rustfmt
-
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-
-      - uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e # v2.90.10
-        with:
-          tool: cargo-msrv
-
-      - run: deno install --frozen
+      - run: pnpm install --frozen-lockfile
 
       - uses: crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888 # v1.52.2
         if: ${{ !cancelled() }}
@@ -59,55 +46,30 @@ jobs:
         with:
           persona: pedantic
 
-      - name: deno check
-        if: ${{ !cancelled() }}
-        run: deno check
-
       - name: oxfmt
         if: ${{ !cancelled() }}
-        run: deno run fmt:check
+        run: pnpm fmt:check
 
-      - name: deno lint
+      - name: oxlint
         if: ${{ !cancelled() }}
-        run: deno lint
+        run: pnpm lint
 
-      - name: deno test
+      - name: tsc
         if: ${{ !cancelled() }}
-        run: deno test
+        run: pnpm typecheck
 
       - name: vitest
         if: ${{ !cancelled() }}
-        run: deno run vitest:run
+        run: pnpm test
 
-      - uses: actions-rust-lang/rustfmt@4066006ec54a31931b9b1fddfd38f2fdf2d27143 # v1.1.2
+      - name: backend vitest
         if: ${{ !cancelled() }}
+        run: pnpm test:backend
 
-      - uses: EmbarkStudios/cargo-deny-action@81891abc19297b21343b15ef67dc61e4aea74fda # v2.1.4
+      - name: bundles
         if: ${{ !cancelled() }}
-        with:
-          rust-version: "1.85.0"
-          manifest-path: backend/Cargo.toml
-
-      - name: cargo clippy
-        if: ${{ !cancelled() }}
-        run: cargo +stable clippy --all-features --all-targets
-
-      - name: cargo doc lints
-        if: ${{ !cancelled() }}
-        env:
-          RUSTDOCFLAGS: --document-private-items -Dwarnings
-        run: cargo +stable doc --no-deps --all-features
-
-      - name: cargo msrv
-        if: ${{ !cancelled() }}
-        working-directory: backend
-        run: cargo msrv verify
-
-      - name: cargo build
-        id: cargo_build
-        if: ${{ !cancelled() }}
-        run: cargo +stable build --tests --all-features
-
-      - name: cargo test
-        if: ${{ !cancelled() && steps.cargo_build.outcome == 'success' }}
-        run: cargo +stable test --all-features
+        run: |
+          pnpm build:scripts
+          pnpm --filter repoyear-backend build
+          node dist-scripts/generate-static.mjs --help
+          node backend/dist/repoyear-backend.mjs version

@@ -8,7 +8,7 @@ import {
   toEpochDays,
 } from "./Day.ts";
 import { ALL_ON, Filter } from "./Filter.ts";
-import { Repository, RepositorySource } from "./Repository.ts";
+import { Repository, type RepositorySource } from "./Repository.ts";
 
 /**
  * Represents a user’s contribution calendar over a date range.

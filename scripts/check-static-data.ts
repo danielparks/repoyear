@@ -1,4 +1,7 @@
-#!/usr/bin/env -S deno run --allow-read
+#!/usr/bin/env node
+
+import { readFile } from "node:fs/promises";
+import process from "node:process";
 
 import {
   getQueryHash,
@@ -7,14 +10,14 @@ import {
 } from "../src/staticData.ts";
 
 async function main() {
-  if (Deno.args.length !== 1) {
+  if (process.argv.length - 2 !== 1) {
     console.error("check-static-data.ts: expected a path");
-    Deno.exit(1);
+    process.exit(1);
   }
 
-  const path = Deno.args[0];
+  const path = process.argv[2];
   try {
-    const data = JSON.parse(await Deno.readTextFile(path)) as StaticDataFile;
+    const data = JSON.parse(await readFile(path, "utf8")) as StaticDataFile;
 
     if (
       // Check format
@@ -26,13 +29,13 @@ async function main() {
       data.schemaVersion !== STATIC_DATA_SCHEMA_VERSION ||
       data.queryHash !== (await getQueryHash())
     ) {
-      Deno.exit(1);
+      process.exit(1);
     }
 
-    Deno.exit(0);
+    process.exit(0);
   } catch {
-    Deno.exit(1);
+    process.exit(1);
   }
 }
 
-main();
+await main();

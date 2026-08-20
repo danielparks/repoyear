@@ -7,7 +7,7 @@
  * summary calendar for the first page; subsequent pages have
  * `calendar: undefined`.
  */
-import { assert, assertEquals } from "@std/assert";
+import { assert, expect, test } from "vitest";
 
 import type { Contributions } from "../github/api.ts";
 import { Calendar, Day } from "./index.ts";
@@ -95,11 +95,12 @@ type NumberMethodNames<T> = {
 function makeDayCountAssert(name: string, method: NumberMethodNames<Day>) {
   return (day: Day, expected: number, message: string = "") => {
     const func = day[method] as unknown as () => number;
-    assertEquals(
+    expect(
       func.apply(day, []),
-      expected,
-      `${day.dateString()} ${name} should equal ${expected}${message && ": " + message}`,
-    );
+      `${day.dateString()} ${name} should equal ${expected}${
+        message && ": " + message
+      }`,
+    ).toStrictEqual(expected);
   };
 }
 
@@ -109,11 +110,12 @@ function assertContributionCount(
   expected: number,
   message: string = "",
 ) {
-  assertEquals(
+  expect(
     day.contributionCount,
-    expected,
-    `${day.dateString()} contributionCount should equal ${expected}${message && ": " + message}`,
-  );
+    `${day.dateString()} contributionCount should equal ${expected}${
+      message && ": " + message
+    }`,
+  ).toStrictEqual(expected);
 }
 
 /** Assert `day`’s calculated contributions equal `expected`. */
@@ -144,7 +146,7 @@ const assertUnknowns = makeDayCountAssert("unknowns", "unknownCount");
 // The first API page includes the summary calendar and the first commit.
 // The second API page has no summary but carries additional commits for the
 // same year. Those commits should be linked to the repo, not shown as unknown.
-Deno.test("Calendar should link commits from paginated second chunk", () => {
+test("Calendar should link commits from paginated second chunk", () => {
   const gitHub: Contributions[] = [
     summaryChunk(
       [
@@ -183,7 +185,7 @@ Deno.test("Calendar should link commits from paginated second chunk", () => {
 // Issue pagination
 // ─────────────────────────────────────────────────────────────────────────────
 
-Deno.test("Calendar should link issues from paginated second chunk", () => {
+test("Calendar should link issues from paginated second chunk", () => {
   const gitHub: Contributions[] = [
     summaryChunk(
       [
@@ -212,7 +214,7 @@ Deno.test("Calendar should link issues from paginated second chunk", () => {
 // PR pagination
 // ─────────────────────────────────────────────────────────────────────────────
 
-Deno.test("Calendar should link PRs from paginated second chunk", () => {
+test("Calendar should link PRs from paginated second chunk", () => {
   const gitHub: Contributions[] = [
     summaryChunk(
       [
@@ -241,7 +243,7 @@ Deno.test("Calendar should link PRs from paginated second chunk", () => {
 // PR review pagination
 // ─────────────────────────────────────────────────────────────────────────────
 
-Deno.test("Calendar should link PR reviews from paginated second chunk", () => {
+test("Calendar should link PR reviews from paginated second chunk", () => {
   const gitHub: Contributions[] = [
     summaryChunk(
       [
@@ -273,7 +275,7 @@ Deno.test("Calendar should link PR reviews from paginated second chunk", () => {
 // When loading multiple years, each year's paginated pages must not be dropped
 // by the lock set at the start of that year's summary. This test covers both
 // the most recent year (2024) and an older year (2023).
-Deno.test("Calendar should link paginated events across multiple years", () => {
+test("Calendar should link paginated events across multiple years", () => {
   const gitHub: Contributions[] = [
     // Year 0 (2024): page 1 — has summary, first event.
     summaryChunk(
@@ -324,7 +326,7 @@ Deno.test("Calendar should link paginated events across multiple years", () => {
 
 // When year boundaries overlap (GitHub quirk), paginated pages from the older
 // year must not add extra contributions to days owned by the newer year.
-Deno.test("Calendar should not double-count via paginated chunks at year boundaries", () => {
+test("Calendar should not double-count via paginated chunks at year boundaries", () => {
   // Year 0 (2024): summary covers 2024-06-01 with 2 commits.
   // Year 1 (2023): summary also covers 2024-06-01 (overlap, GitHub quirk).
   // Year 1's paginated page has an event for 2024-06-01.
