@@ -4,21 +4,25 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run generate:api:watch & vite",
-    "build": "npm run generate:api && vite build",
+    "dev": "vite",
+    "build": "vite build",
+    "build:scripts": "tsdown",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:backend": "pnpm --filter repoyear-backend --filter repoyear-api test",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "typecheck": "tsc && pnpm --filter repoyear-backend --filter repoyear-api exec tsc",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "preview": "vite preview",
-    "vitest": "vitest",
-    "vitest:ui": "vitest --ui",
-    "vitest:run": "vitest run",
-    "generate:api": "scripts/generate-api.sh",
-    "generate:api:watch": "chokidar src/api/openapi.json -c 'npm run generate:api' --initial --silent",
-    "generate:graphql": "deno run -A npm:@graphql-codegen/cli/graphql-codegen-esm --config src/github/codegen_config.ts",
-    "generate:fixture": "deno run -A scripts/generate-fixture.ts"
+    "backend": "pnpm --filter repoyear-backend start",
+    "generate:graphql": "graphql-codegen-esm --config src/github/codegen_config.ts",
+    "generate:fixture": "node scripts/generate-fixture.ts",
+    "generate:static": "node scripts/generate-static.ts"
   },
   "dependencies": {
-    "@deno/vite-plugin": "^2.0.4",
     "@octokit/core": "^7.0.8",
     "@octokit/graphql": "^9.0.5",
     "@tanstack/react-query": "^5.106.1",
@@ -29,7 +33,9 @@
     "idb-keyval": "^6.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-error-boundary": "^6.1.6"
+    "react-error-boundary": "^6.1.6",
+    "repoyear-api": "workspace:*",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@graphql-codegen/add": "^7.1.1",
@@ -41,13 +47,19 @@
     "@types/node": "^26.6.6",
     "@types/react-dom": "^19.3.0",
     "@vitest/ui": "^5.1.0",
-    "chokidar-cli": "^3.0.0",
     "globals": "^17.14.0",
     "graphql": "^17.1.0",
     "happy-dom": "^21.0.4",
     "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "tsdown": "^0.23.5",
+    "tsrs": "7.1.0-beta.tsrs7",
     "typescript": "^7.0.2",
     "vite": "^8.3.6",
     "vitest": "^5.1.0"
-  }
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@12.11.2"
 }

@@ -1,7 +1,7 @@
 /**
  * Configure GraphQL type code generation.
  *
- * `deno run generate:graphql`
+ * `pnpm generate:graphql`
  */
 
 import type { CodegenConfig } from "@graphql-codegen/cli";
@@ -14,6 +14,9 @@ const config: CodegenConfig = {
       config: {
         defaultScalarType: "string",
         useTypeImports: true,
+        // Enums aren't erasable syntax, so Node couldn't run code importing
+        // them directly (e.g. scripts/).
+        enumsAsConst: true,
       },
       plugins: ["typescript"],
     },

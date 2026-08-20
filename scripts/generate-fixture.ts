@@ -1,11 +1,13 @@
-#!/usr/bin/env -S deno run -A
+#!/usr/bin/env node
 
-import * as path from "@std/path";
+import { stat, writeFile } from "node:fs/promises";
+import * as path from "node:path";
+import process from "node:process";
 
 import { type Contributions, GitHub } from "../src/github/api.ts";
 
 const DEFAULT_OUTPUT = path.join(
-  import.meta.dirname || ".",
+  import.meta.dirname ?? ".",
   "../src/__fixtures__/github.json",
 );
 
@@ -13,7 +15,7 @@ const USAGE = `Usage: generate-fixture.ts [options] [USERNAME]
 
 or, more typically
 
-  GITHUB_READONLY_TOKEN=ghp_xxx deno run generate:fixture [USERNAME]
+  GITHUB_READONLY_TOKEN=ghp_xxx pnpm generate:fixture [USERNAME]
 
 Generates a fixture file from real GitHub API data.
 
@@ -27,9 +29,8 @@ Options:
   --help           Show this output.`;
 
 function parseArgs() {
-  const args = Deno.args;
-  let token =
-    Deno.env.get("GITHUB_READONLY_TOKEN") || Deno.env.get("GITHUB_TOKEN");
+  const args = process.argv.slice(2);
+  let token = process.env.GITHUB_READONLY_TOKEN || process.env.GITHUB_TOKEN;
   let username: string | undefined;
   let years = 1;
   let output: string | undefined;
@@ -38,7 +39,7 @@ function parseArgs() {
     const arg = args[i];
     if (arg === "--help") {
       console.log(USAGE);
-      Deno.exit(0);
+      process.exit(0);
     } else if (arg === "--token") {
       i++;
       if (i >= args.length) throw new Error(`${arg} requires an argument`);
@@ -66,7 +67,7 @@ function parseArgs() {
 
   if (!token) {
     console.error(`Error: GitHub token required\n\n${USAGE}`);
-    Deno.exit(1);
+    process.exit(1);
   }
 
   return { token, username, years, output };
@@ -79,11 +80,11 @@ async function main() {
 
   const directory = path.dirname(fixturePath);
   try {
-    if (!(await Deno.stat(directory)).isDirectory) {
+    if (!(await stat(directory)).isDirectory()) {
       throw new Error(`${directory} is not a directory`);
     }
   } catch (error: unknown) {
-    if (error instanceof Deno.errors.NotFound) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
       throw new Error(`Output directory (${directory}) does not exist`);
     }
     throw error;
@@ -150,18 +151,13 @@ async function main() {
     }
   }
 
-  await Deno.writeTextFile(
-    fixturePath,
-    JSON.stringify(contributions, null, 2) + "\n",
-  );
+  await writeFile(fixturePath, JSON.stringify(contributions, null, 2) + "\n");
 
-  const { size } = await Deno.stat(fixturePath);
+  const { size } = await stat(fixturePath);
   console.log(`\nFixture saved to: ${fixturePath} (${size} bytes)`);
-
-  Deno.exit(0);
 }
 
 main().catch((error) => {
   console.error("Error:", error instanceof Error ? error.message : error);
-  Deno.exit(1);
+  process.exit(1);
 });

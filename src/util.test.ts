@@ -1,4 +1,4 @@
-import { assertArrayIncludes, assertEquals } from "@std/assert";
+import { expect, test } from "vitest";
 
 import { chunk } from "./util.ts";
 
@@ -20,44 +20,53 @@ function strify(chunks: number[][]): string[] {
   return chunks.map((chunk) => chunk.join(""));
 }
 
-Deno.test("chunk(sequence(5), 1) returns 1 chunk", () => {
-  assertEquals(strify(chunk(sequence(5), 1)), ["12345"]);
+test("chunk(sequence(5), 1) returns 1 chunk", () => {
+  expect(strify(chunk(sequence(5), 1))).toStrictEqual(["12345"]);
 });
 
-Deno.test("chunk(sequence(5), 2) returns roughly even chunk sizes", () => {
-  assertEquals(strify(chunk(sequence(5), 2)), ["123", "45"]);
+test("chunk(sequence(5), 2) returns roughly even chunk sizes", () => {
+  expect(strify(chunk(sequence(5), 2))).toStrictEqual(["123", "45"]);
 });
 
-Deno.test("chunk(sequence(5), 3) returns roughly even chunk sizes", () => {
-  assertEquals(strify(chunk(sequence(5), 3)), ["12", "3", "45"]);
+test("chunk(sequence(5), 3) returns roughly even chunk sizes", () => {
+  expect(strify(chunk(sequence(5), 3))).toStrictEqual(["12", "3", "45"]);
 });
 
-Deno.test("chunk(sequence(5), 4) returns roughly even chunk sizes", () => {
-  assertEquals(strify(chunk(sequence(5), 4)), ["1", "23", "4", "5"]);
+test("chunk(sequence(5), 4) returns roughly even chunk sizes", () => {
+  expect(strify(chunk(sequence(5), 4))).toStrictEqual(["1", "23", "4", "5"]);
 });
 
-Deno.test("chunk(sequence(5), 5) returns even chunk sizes", () => {
-  assertEquals(strify(chunk(sequence(5), 5)), ["1", "2", "3", "4", "5"]);
+test("chunk(sequence(5), 5) returns even chunk sizes", () => {
+  expect(strify(chunk(sequence(5), 5))).toStrictEqual([
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+  ]);
 });
 
-Deno.test("chunk(sequence(5), 10) returns only 5 chunks", () => {
-  assertEquals(strify(chunk(sequence(5), 10)), ["1", "2", "3", "4", "5"]);
+test("chunk(sequence(5), 10) returns only 5 chunks", () => {
+  expect(strify(chunk(sequence(5), 10))).toStrictEqual([
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+  ]);
 });
 
-Deno.test("chunk(sequence(1009), n) returns even chunk sizes", () => {
+test("chunk(sequence(1009), n) returns even chunk sizes", () => {
   const max = 1009;
   const input = sequence(max);
   for (let i = 1; i <= max; i++) {
     const chunked = chunk(input, i);
-    assertEquals(chunked.length, i, "number of chunks");
+    expect(chunked.length, "number of chunks").toStrictEqual(i);
     const minChunkSize = Math.floor(max / i);
     const maxChunkSize = Math.ceil(max / i);
-    for (const chunk of chunked) {
-      assertArrayIncludes(
-        [minChunkSize, maxChunkSize],
-        [chunk.length],
-        `expected chunk lengths for ${i} chunks`,
-      );
-    }
+    const unexpectedSizes = chunked
+      .map((chunk) => chunk.length)
+      .filter((size) => size !== minChunkSize && size !== maxChunkSize);
+    expect(unexpectedSizes, `chunk sizes for ${i} chunks`).toStrictEqual([]);
   }
 });

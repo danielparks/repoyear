@@ -49,39 +49,29 @@ repos:
     hooks:
       - id: oxfmt
         name: oxfmt
-        description: Format source code
-        entry: deno run fmt:check
+        description: Check formatting.
+        entry: pnpm fmt:check
         pass_filenames: false
         language: system
         priority: 0
-      - id: deno-check
-        name: deno check
-        description: Check all TypeScript source code files.
-        entry: deno check
-        exclude: ^backend/
+      - id: oxlint
+        name: oxlint
+        description: Lint, including type-aware rules.
+        entry: pnpm lint
         pass_filenames: false
         language: system
         priority: 0
-      - id: deno run vitest:run
+      - id: tsc
+        name: tsc
+        description: Type check all TypeScript source code files.
+        entry: pnpm typecheck
+        pass_filenames: false
+        language: system
+        priority: 0
+      - id: vitest
         name: vitest
-        description: Run vitest
-        entry: deno run vitest:run
-        exclude: ^backend/
+        description: Run frontend and backend tests.
+        entry: sh -c 'pnpm test && pnpm test:backend'
         pass_filenames: false
         language: system
-        priority: 0
-      - id: api-types-check
-        name: api types check
-        description: Ensure API types are up-to-date
-        entry: sh -c 'deno run generate:api --silent && git diff --exit-code src/api/ || (echo "Error - API types are out of date. Run deno run generate:api" && exit 1)'
-        language: system
-        exclude: ^backend/
-        pass_filenames: false
-        priority: 100
-  - repo: https://github.com/nozaq/pre-commit-deno
-    rev: 0.1.0
-    hooks:
-      - id: deno-lint
-        priority: 0
-      - id: deno-test
         priority: 0
