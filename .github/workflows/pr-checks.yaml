@@ -63,9 +63,9 @@ jobs:
         if: ${{ !cancelled() }}
         run: deno check
 
-      - name: deno fmt
+      - name: oxfmt
         if: ${{ !cancelled() }}
-        run: deno fmt --check
+        run: deno run fmt:check
 
       - name: deno lint
         if: ${{ !cancelled() }}

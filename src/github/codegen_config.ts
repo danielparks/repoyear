@@ -15,12 +15,8 @@ const config: CodegenConfig = {
         defaultScalarType: "string",
         useTypeImports: true,
       },
-      plugins: [
-        "typescript",
-      ],
+      plugins: ["typescript"],
     },
   },
-  // deno fmt will be passed src/github/gql.ts
-  hooks: { afterAllFileWrite: ["deno fmt"] },
 };
 export default config;

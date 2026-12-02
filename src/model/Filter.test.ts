@@ -1,4 +1,5 @@
 import { assert } from "@std/assert";
+
 import { Filter } from "./index.ts";
 
 Deno.test("Filter should be on by default for any repo", () => {

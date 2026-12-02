@@ -1,7 +1,7 @@
 #!/usr/bin/env -S deno run --allow-read --allow-write --allow-net --allow-env
 
-import { getQueryHash, STATIC_DATA_SCHEMA_VERSION } from "../src/staticData.ts";
 import { type Contributions, GitHub } from "../src/github/api.ts";
+import { getQueryHash, STATIC_DATA_SCHEMA_VERSION } from "../src/staticData.ts";
 
 interface Args {
   username: string;

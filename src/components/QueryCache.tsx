@@ -1,11 +1,11 @@
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import { del, get, set } from "idb-keyval";
-import type { PropsWithChildren } from "react";
 import type {
   PersistedClient,
   Persister,
 } from "@tanstack/react-query-persist-client";
+import { del, get, set } from "idb-keyval";
+import type { PropsWithChildren } from "react";
 
 const IDB_KEY: IDBValidKey = `${location.pathname} contributions`;
 

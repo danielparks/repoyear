@@ -2,25 +2,19 @@
   "compilerOptions": {
     "lib": ["dom", "dom.iterable", "deno.ns"],
     "jsx": "react-jsx",
-    "jsxImportSource": "react"
+    "jsxImportSource": "react",
   },
-  "exclude": [
-    "backend"
-  ],
+  "exclude": ["backend"],
   "fmt": {
-    "exclude": [
-      "**/*.svg",
-      "src/api/Api.ts",
-      "src/api/http-client.ts",
-      "src/api/util.ts"
-    ]
+    // Use oxfmt
+    "exclude": ["**"],
   },
   "imports": {
     "@std/assert": "jsr:@std/assert@^1.0.19",
     "@std/encoding": "jsr:@std/encoding@^1.0.11",
     "@std/path": "jsr:@std/path@^1.1.6",
     "@types/react": "npm:@types/react@19.3.0",
-    "react": "npm:react@19.3.1"
+    "react": "npm:react@19.3.1",
   },
   "lint": {
     "exclude": [
@@ -29,7 +23,7 @@
       "src/api/util.ts",
       "src/github/gql.ts",
       "src/components/*.test.tsx",
-      "src/model.test.ts"
-    ]
-  }
+      "src/model.test.ts",
+    ],
+  },
 }

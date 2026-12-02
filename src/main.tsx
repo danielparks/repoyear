@@ -1,8 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+
+import App from "./App.tsx";
 import ErrorBoundary from "./components/ErrorBoundary.tsx";
 import QueryCacheProvider from "./components/QueryCache.tsx";
-import App from "./App.tsx";
 
 /** Parse all URL parameters and clean the URL. */
 function parseUrlParams() {

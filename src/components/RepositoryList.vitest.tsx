@@ -1,19 +1,20 @@
 import "@testing-library/jest-dom/vitest";
-import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { RepositoryList } from "./RepositoryList.tsx";
+import { describe, expect, it, vi } from "vitest";
+
 import { Calendar, Day, Filter, Repository } from "../model/index.ts";
+import { RepositoryList } from "./RepositoryList.tsx";
 
 describe("RepositoryList", () => {
   function createTestCalendar() {
     const calendar = new Calendar(
       "testuser",
-      Array.from({ length: 30 }, (_, i) =>
-        new Day(
-          new Date(2025, 0, 1 + i),
-          Math.floor(Math.random() * 10),
-        )),
+      Array.from(
+        { length: 30 },
+        (_, i) =>
+          new Day(new Date(2025, 0, 1 + i), Math.floor(Math.random() * 10)),
+      ),
     );
 
     const repo1 = new Repository("https://github.com/test/repo1");
@@ -97,8 +98,6 @@ describe("RepositoryList", () => {
     const label = screen.getByText("test/repo1").closest("label");
     expect(label).toBeTruthy();
     await user.hover(label!);
-    expect(setHighlight).toHaveBeenCalledWith(
-      "https://github.com/test/repo1",
-    );
+    expect(setHighlight).toHaveBeenCalledWith("https://github.com/test/repo1");
   });
 });

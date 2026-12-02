@@ -24,7 +24,7 @@ async function main() {
       !Array.isArray(data.contributions) ||
       // Check version information
       data.schemaVersion !== STATIC_DATA_SCHEMA_VERSION ||
-      data.queryHash !== await getQueryHash()
+      data.queryHash !== (await getQueryHash())
     ) {
       Deno.exit(1);
     }

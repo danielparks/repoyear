@@ -1,37 +1,36 @@
 import "./App.css";
-import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import equal from "fast-deep-equal";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import * as client from "./api/client.ts";
+import { Footer } from "./components/Footer.tsx";
+import { Icon } from "./components/Icon.tsx";
+import { clearQueryCache } from "./components/QueryCache.tsx";
+import { RepoYearView } from "./components/RepoYearView.tsx";
 import * as github from "./github/api.ts";
 import {
   CONTRIBUTIONS_QUERY_TEMPLATE,
   type GithubError,
 } from "./github/api.ts";
-import * as client from "./api/client.ts";
-import { Calendar } from "./model/index.ts";
-import { RepoYearView } from "./components/RepoYearView.tsx";
-import { Footer } from "./components/Footer.tsx";
-import { Icon } from "./components/Icon.tsx";
-import { getAppVersion } from "./version.ts";
 import { useTokenManager } from "./hooks/useTokenManager.ts";
-import { clearQueryCache } from "./components/QueryCache.tsx";
+import { Calendar } from "./model/index.ts";
 import { arrayStartsWith, sum } from "./util.ts";
-import equal from "fast-deep-equal";
+import { getAppVersion } from "./version.ts";
 
-export default function App(
-  {
-    username = null,
-    authCode: initialAuthCode = null,
-    authError: initialAuthError = null,
-    frontendUrl,
-    githubClientId,
-  }: {
-    username?: string | null;
-    authCode?: string | null;
-    authError?: string | null;
-    frontendUrl: string;
-    githubClientId: string;
-  },
-) {
+export default function App({
+  username = null,
+  authCode: initialAuthCode = null,
+  authError: initialAuthError = null,
+  frontendUrl,
+  githubClientId,
+}: {
+  username?: string | null;
+  authCode?: string | null;
+  authError?: string | null;
+  frontendUrl: string;
+  githubClientId: string;
+}) {
   const queryClient = useQueryClient();
   const { tokenData, clearTokenData, exchangeAccessToken, refreshAccessToken } =
     useTokenManager(() => {
@@ -42,9 +41,10 @@ export default function App(
     });
   const [authError, setAuthError] = useState<string | null>(initialAuthError);
   const [authCode, setAuthCode] = useState<string | null>(initialAuthCode);
-  const [localContributions, setLocalContributions] = useState<
-    Record<string, number[]> | null
-  >(null);
+  const [localContributions, setLocalContributions] = useState<Record<
+    string,
+    number[]
+  > | null>(null);
   const authCodeHandled = useRef<boolean>(false);
   const startedFetch = useRef<boolean>(false);
 
@@ -59,23 +59,22 @@ export default function App(
   useEffect(() => {
     if (!tokenData && authCode && !authCodeHandled.current) {
       authCodeHandled.current = true;
-      exchangeAccessToken(authCode).then(() => {
-        setAuthError(null);
-      }).catch((error: unknown) => {
-        setAuthError("Error during authentication");
-        console.error("Error getting oauth token:", error);
-      }).finally(() => {
-        // Whatever happened, the authCode is now invalid.
-        setAuthCode(null);
-      });
+      exchangeAccessToken(authCode)
+        .then(() => {
+          setAuthError(null);
+        })
+        .catch((error: unknown) => {
+          setAuthError("Error during authentication");
+          console.error("Error getting oauth token:", error);
+        })
+        .finally(() => {
+          // Whatever happened, the authCode is now invalid.
+          setAuthCode(null);
+        });
     }
   }, [authCode, tokenData]);
 
-  const queryKey = [
-    "contributions.3",
-    CONTRIBUTIONS_QUERY_TEMPLATE,
-    username,
-  ];
+  const queryKey = ["contributions.3", CONTRIBUTIONS_QUERY_TEMPLATE, username];
   const query = useQuery({
     enabled: !!tokenData,
     queryKey,
@@ -149,7 +148,8 @@ export default function App(
 
   useEffect(() => {
     if (localContributions === null) {
-      client.getContributions()
+      client
+        .getContributions()
         .then(setLocalContributions)
         .catch((error: unknown) => {
           console.error("Error getting local contributions:", error);
@@ -159,13 +159,11 @@ export default function App(
 
   // Persists the partially-folded Calendar across renders so each new
   // contributions chunk is processed only once (O(chunks) total vs O(chunks²)).
-  const prevContribRef = useRef<
-    {
-      gitHub: github.Contributions[];
-      local: Record<string, number[]>[];
-      calendar: Calendar;
-    } | null
-  >(null);
+  const prevContribRef = useRef<{
+    gitHub: github.Contributions[];
+    local: Record<string, number[]>[];
+    calendar: Calendar;
+  } | null>(null);
 
   // Progressively transform contributions into `Calendar`.
   const calendar = useMemo(() => {
@@ -199,8 +197,8 @@ export default function App(
     // specific contributions from that year.
 
     // Get just the chunks with summary data (they start each year).
-    const summaryTotals = gitHub.flatMap((chunk) =>
-      chunk.calendar?.totalContributions ?? []
+    const summaryTotals = gitHub.flatMap(
+      (chunk) => chunk.calendar?.totalContributions ?? [],
     );
     const specificTotal = calendar.gitHubSpecificCount || 0;
 
@@ -214,8 +212,8 @@ export default function App(
 
     let progress = 0; // if lastSummaryTotal === undefined
     if (lastSummaryTotal) {
-      progress = summaryTotals.length / years +
-        lastSpecificTotal / lastSummaryTotal;
+      progress =
+        summaryTotals.length / years + lastSpecificTotal / lastSummaryTotal;
     } else if (lastSummaryTotal === 0) {
       // The last year had no summary contributions, so it’s complete.
       progress = (summaryTotals.length + 1) / years;
@@ -234,7 +232,8 @@ export default function App(
       // errorMessage should always be null if we managed to make a query.
       const errors = (query.error as GithubError).errors || [];
       if (
-        username && errors[0]?.type == "NOT_FOUND" &&
+        username &&
+        errors[0]?.type == "NOT_FOUND" &&
         errors[0].path.join("/") == "user"
       ) {
         errorMessage = `Could not find user “${username}”`;
@@ -281,7 +280,9 @@ export default function App(
           {errorMessage && <div className="error-message">{errorMessage}</div>}
           <p>
             {loginUrl && (
-              <a href={loginUrl} className="button">Log in with GitHub</a>
+              <a href={loginUrl} className="button">
+                Log in with GitHub
+              </a>
             )}
             {authCode && <span className="pressed-button">Logging in…</span>}
           </p>
@@ -306,13 +307,14 @@ export default function App(
     <>
       <header className="app-header">
         <h1>
-          <Icon /> {name
-            ? (
-              <>
-                <span>RepoYear:</span> {name}
-              </>
-            )
-            : "RepoYear"}
+          <Icon />{" "}
+          {name ? (
+            <>
+              <span>RepoYear:</span> {name}
+            </>
+          ) : (
+            "RepoYear"
+          )}
         </h1>
         <div className="button-group">
           <button

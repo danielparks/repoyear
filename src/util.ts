@@ -30,8 +30,9 @@ export function chunk<T>(
  * Check if `array` starts with `prefix`.
  */
 export function arrayStartsWith<T>(array: T[], prefix: T[]): boolean {
-  return array.length >= prefix.length &&
-    prefix.every((e, i) => equal(e, array[i]));
+  return (
+    array.length >= prefix.length && prefix.every((e, i) => equal(e, array[i]))
+  );
 }
 
 /**

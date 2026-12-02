@@ -1,6 +1,7 @@
 import { assertEquals, assertExists, assertStrictEquals } from "@std/assert";
-import { Calendar, Day, Repository } from "./index.ts";
+
 import * as gql from "../github/gql.ts";
+import { Calendar, Day, Repository } from "./index.ts";
 
 Deno.test("Calendar should return repository URLs", () => {
   const calendar = new Calendar("testuser");
@@ -60,14 +61,10 @@ Deno.test("Calendar should sort repos by contribution count", () => {
   calendar.repoDay(date, "repo3")!.setCommits(3);
   calendar.updateRepoCounts();
 
-  const sorted = calendar.mostUsedRepos().map((repo) =>
-    `${repo.url} ${repo.contributions}`
-  );
-  assertEquals(sorted, [
-    "repo2 10",
-    "repo1 5",
-    "repo3 3",
-  ]);
+  const sorted = calendar
+    .mostUsedRepos()
+    .map((repo) => `${repo.url} ${repo.contributions}`);
+  assertEquals(sorted, ["repo2 10", "repo1 5", "repo3 3"]);
 });
 
 Deno.test("Calendar should assign distinct hues to repos by usage", () => {
@@ -230,9 +227,7 @@ Deno.test("Calendar.day() should return existing day when in range", () => {
 });
 
 Deno.test("Calendar.day() should return undefined when out of range", () => {
-  const calendar = new Calendar("testuser", [
-    new Day(new Date(2025, 0, 1), 5),
-  ]);
+  const calendar = new Calendar("testuser", [new Day(new Date(2025, 0, 1), 5)]);
   assertStrictEquals(calendar.day(new Date(2025, 1, 1)), undefined);
 });
 

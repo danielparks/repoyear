@@ -2,22 +2,22 @@
  * Integration tests using real GitHub API fixture data.
  */
 import { assert, assertEquals } from "@std/assert";
+
+import threeYearFixture from "../__fixtures__/github-3-years.json" with { type: "json" };
+import extraWeekFixture from "../__fixtures__/github-extra-week.json" with { type: "json" };
+import type { Contributions } from "../github/api.ts";
 import { ALL_ON } from "./Filter.ts";
 import { Calendar } from "./index.ts";
-import type { Contributions } from "../github/api.ts";
-import extraWeekFixture from "../__fixtures__/github-extra-week.json" with {
-  type: "json",
-};
-import threeYearFixture from "../__fixtures__/github-3-years.json" with {
-  type: "json",
-};
 
 const extraWeekContributions = extraWeekFixture as Contributions[];
 const threeYearContributions = threeYearFixture as Contributions[];
 
 function getFirstDate(contributions: Contributions[]): Date {
   return new Date(
-    contributions.filter((c) => c.calendar).at(-1)!.calendar!.weeks.at(0)!
+    contributions
+      .filter((c) => c.calendar)
+      .at(-1)!
+      .calendar!.weeks.at(0)!
       .contributionDays.at(0)!.date,
   );
 }
@@ -84,14 +84,8 @@ Deno.test("Calendar should span all years when loading multi-year data", () => {
   const firstDate = calendar.days[0].date;
   const lastDate = calendar.days.at(-1)!.date;
 
-  assert(
-    firstDate.getDay() == 0,
-    "Calendar should start on a Sunday",
-  );
-  assert(
-    lastDate.getDay() == 6,
-    "Calendar should end on a Saturday",
-  );
+  assert(firstDate.getDay() == 0, "Calendar should start on a Sunday");
+  assert(lastDate.getDay() == 6, "Calendar should end on a Saturday");
   assert(
     Math.abs(
       Math.round((firstDate.getTime() - expectedStart.getTime()) / 86400000),
@@ -122,9 +116,12 @@ Deno.test("Calendar should have summary data for year-boundary days", () => {
 
   // Year 1 starts 2025-04-06, year 2 ends 2025-04-05.
   // Year 2 starts 2024-04-07, year 3 ends 2024-04-06.
-  for (
-    const dateStr of ["2025-04-05", "2025-04-06", "2024-04-06", "2024-04-07"]
-  ) {
+  for (const dateStr of [
+    "2025-04-05",
+    "2025-04-06",
+    "2024-04-06",
+    "2024-04-07",
+  ]) {
     const day = daysByDate.get(dateStr);
     assert(day !== undefined, `Day ${dateStr} should exist in calendar`);
     assert(
@@ -156,8 +153,8 @@ Deno.test("Calendar should not double-count contributions at year boundaries", (
   // filteredCount should not exceed contributionCount.
   assert(
     boundaryDay.filteredCount(ALL_ON) <= boundaryDay.contributionCount!,
-    `filteredCount (${
-      boundaryDay.filteredCount(ALL_ON)
-    }) should not exceed contributionCount (${boundaryDay.contributionCount}) at year boundary`,
+    `filteredCount (${boundaryDay.filteredCount(
+      ALL_ON,
+    )}) should not exceed contributionCount (${boundaryDay.contributionCount}) at year boundary`,
   );
 });

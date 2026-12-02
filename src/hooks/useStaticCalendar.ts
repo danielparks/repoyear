@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Calendar } from "../model/index.ts";
+
 import type { Contributions } from "../github/api.ts";
+import { Calendar } from "../model/index.ts";
 import type { StaticDataFile } from "../staticData.ts";
 
 export interface UseStaticCalendarResult {
@@ -20,9 +21,10 @@ export function useStaticCalendar(): UseStaticCalendarResult {
   const [contributions, setContributions] = useState<Contributions[] | null>(
     null,
   );
-  const [localContributions, setLocalContributions] = useState<
-    Record<string, number[]> | null
-  >(null);
+  const [localContributions, setLocalContributions] = useState<Record<
+    string,
+    number[]
+  > | null>(null);
   const [fetchedAt, setFetchedAt] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
 

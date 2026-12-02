@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import { Calendar, Day, Filter } from "../model/index.ts";
 import { CalendarHeatMap } from "./CalendarHeatMap.tsx";
 import { RepositoryList } from "./RepositoryList.tsx";
@@ -23,10 +24,7 @@ interface DragInfo {
  * days) and can use data loaded by the client (via React Query) or data loaded
  * server side and transmitted to the client as JSON.
  */
-export function RepoYearView({
-  calendar,
-  loading = false,
-}: Props) {
+export function RepoYearView({ calendar, loading = false }: Props) {
   const [highlight, setHighlight] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>(() => new Filter());
   const [selectedDays, setSelectedDays] = useState<Set<Day>>(() => new Set());

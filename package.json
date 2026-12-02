@@ -1,11 +1,13 @@
 {
   "name": "repoyear",
-  "private": true,
   "version": "0.8.1",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "npm run generate:api:watch & vite",
     "build": "npm run generate:api && vite build",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
     "preview": "vite preview",
     "vitest": "vitest",
     "vitest:ui": "vitest --ui",
@@ -43,6 +45,7 @@
     "globals": "^17.14.0",
     "graphql": "^17.1.0",
     "happy-dom": "^21.0.4",
+    "oxfmt": "^0.81.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.6",
     "vitest": "^5.1.0"

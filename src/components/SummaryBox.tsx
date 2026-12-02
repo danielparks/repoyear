@@ -1,8 +1,9 @@
 import "./SummaryBox.css";
-import { Calendar, Day, Filter, Repository } from "../model/index.ts";
-import { RepositoryName } from "./RepositoryList.tsx";
 import { Fragment } from "react";
+
+import { Calendar, Day, Filter, Repository } from "../model/index.ts";
 import { chunk, countNoun, pluralize, sum } from "../util.ts";
+import { RepositoryName } from "./RepositoryList.tsx";
 
 export interface SummaryBoxProps {
   calendar: Calendar;
@@ -18,16 +19,18 @@ export interface SummaryBoxProps {
  *   * If multiple days are selected, shows a summary of those days.
  *   * If a single day is selected, shows the contributions on that day.
  */
-export function SummaryBox(
-  { calendar, filter, selectedDays }: SummaryBoxProps,
-) {
+export function SummaryBox({
+  calendar,
+  filter,
+  selectedDays,
+}: SummaryBoxProps) {
   if (selectedDays.size === 1) {
     return <DaySummary day={[...selectedDays][0]} filter={filter} />;
   } else if (selectedDays.size > 1) {
     return (
       <MultidaySummary
-        days={[...selectedDays].sort((a, b) =>
-          a.date.getTime() - b.date.getTime()
+        days={[...selectedDays].sort(
+          (a, b) => a.date.getTime() - b.date.getTime(),
         )}
         filter={filter}
       />
@@ -49,13 +52,15 @@ export function SummaryBox(
  * `calendar.mostUsedRepos()` doesn't return counts for each day, so we just use
  * it to filter our later calculations that do produce daily counts.
  */
-function MultidaySummary(
-  { days, filter, mostUsedReposHint }: {
-    days: Day[];
-    filter: Filter;
-    mostUsedReposHint?: Repository[];
-  },
-) {
+function MultidaySummary({
+  days,
+  filter,
+  mostUsedReposHint,
+}: {
+  days: Day[];
+  filter: Filter;
+  mostUsedReposHint?: Repository[];
+}) {
   let topRepoFilter = filter;
   if (mostUsedReposHint) {
     topRepoFilter = Filter.withOnlyRepos(
@@ -88,30 +93,28 @@ function MultidaySummary(
   // Count all the repositories (unfiltered) with contributions on these days.
   const totalRepoCount = new Set(
     days.flatMap((day) =>
-      [...day.repositories.values()].map((repoDay) => repoDay.repository)
+      [...day.repositories.values()].map((repoDay) => repoDay.repository),
     ),
   ).size;
   const hiddenCount = totalRepoCount - shownCount;
 
   // Segment contributions for each repo for sparklines.
-  const topReposChunked = topRepoCounts.slice(0, 6).map(
-    (repoCounts) => {
-      repoCounts.counts = chunk(repoCounts.counts, 50).map((chunk) => {
-        if (chunk.every(isNaN)) {
-          return NaN;
-        } else {
-          // NaN || 0 = 0
-          return sum(chunk, (n) => n || 0);
-        }
-      });
-      return repoCounts;
-    },
-  );
+  const topReposChunked = topRepoCounts.slice(0, 6).map((repoCounts) => {
+    repoCounts.counts = chunk(repoCounts.counts, 50).map((chunk) => {
+      if (chunk.every(isNaN)) {
+        return NaN;
+      } else {
+        // NaN || 0 = 0
+        return sum(chunk, (n) => n || 0);
+      }
+    });
+    return repoCounts;
+  });
 
   // Max contributions from any segment.
   const max = Math.max(
     ...topReposChunked.map(({ counts }) =>
-      Math.max(0, ...counts.filter((n) => !isNaN(n)))
+      Math.max(0, ...counts.filter((n) => !isNaN(n))),
     ),
   );
 
@@ -284,14 +287,17 @@ function formatDate(date: Date): string {
 /**
  * Summary statistics — number of contributions, issues, etc.
  */
-function SummaryStats(
-  { contributions, issues, prs, reviews }: {
-    contributions: number;
-    issues: number;
-    prs: number;
-    reviews: number;
-  },
-) {
+function SummaryStats({
+  contributions,
+  issues,
+  prs,
+  reviews,
+}: {
+  contributions: number;
+  issues: number;
+  prs: number;
+  reviews: number;
+}) {
   return (
     <table className="stats">
       <tbody>
@@ -321,13 +327,15 @@ function SummaryStats(
  *
  * `links` is `[url, text][]`.
  */
-function RepoDayDetail(
-  { noun, plural = pluralize(noun), links }: {
-    noun: string;
-    plural?: string;
-    links: [string, string][];
-  },
-) {
+function RepoDayDetail({
+  noun,
+  plural = pluralize(noun),
+  links,
+}: {
+  noun: string;
+  plural?: string;
+  links: [string, string][];
+}) {
   if (links.length == 0) {
     return null;
   }
@@ -338,7 +346,9 @@ function RepoDayDetail(
       {links.map(([url, text], i) => (
         <Fragment key={url}>
           {i > 0 && ", "}
-          <a key={url} href={url}>{text}</a>
+          <a key={url} href={url}>
+            {text}
+          </a>
         </Fragment>
       ))}
     </li>
@@ -352,7 +362,9 @@ function makeLinks(
   arrayLike: Iterable<string> | ArrayLike<string>,
   converter: (url: string) => string,
 ): [string, string][] {
-  return Array.from(arrayLike).sort().map((url) => [url, converter(url)]);
+  return Array.from(arrayLike)
+    .sort()
+    .map((url) => [url, converter(url)]);
 }
 
 /**
@@ -392,11 +404,13 @@ function Sparkline({ values, color }: { values: number[]; color: string }) {
       const y = height - value * height;
       return `${x1},${y} ${x2},${y}`;
     } else {
-      return line.map(([i, value]) => {
-        const x = (i / (values.length - 1)) * width;
-        const y = height - value * height;
-        return `${x},${y}`;
-      }).join(" ");
+      return line
+        .map(([i, value]) => {
+          const x = (i / (values.length - 1)) * width;
+          const y = height - value * height;
+          return `${x},${y}`;
+        })
+        .join(" ");
     }
   }
 

@@ -6,11 +6,7 @@ import {
 } from "react-error-boundary";
 
 export default function MyErrorBoundary({ children }: PropsWithChildren) {
-  return (
-    <ErrorBoundary FallbackComponent={Fallback}>
-      {children}
-    </ErrorBoundary>
-  );
+  return <ErrorBoundary FallbackComponent={Fallback}>{children}</ErrorBoundary>;
 }
 
 function Fallback({ error }: FallbackProps) {

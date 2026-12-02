@@ -3,6 +3,7 @@ import type {
   GraphQlQueryResponseData,
   GraphqlResponseError,
 } from "@octokit/graphql";
+
 import type {
   CommitContributionsByRepository,
   ContributionCalendar,
@@ -27,8 +28,8 @@ export type GithubError = GraphqlResponseError<GraphQlQueryResponseData>;
  * FIXME: Does mostRecentCollectionWithActivity catch recent changes (e.g.
  *        deleting a repo) that affect the past?
  */
-export const CONTRIBUTIONS_QUERY_TEMPLATE =
-  `query ( $wantSummary:Boolean!, $from:DateTime, $to:DateTime, {{PARAMETERS}} ) {
+export const CONTRIBUTIONS_QUERY_TEMPLATE = `
+query ( $wantSummary:Boolean!, $from:DateTime, $to:DateTime, {{PARAMETERS}} ) {
   user: {{ROOT_FIELD}} {
     login
     name
@@ -184,9 +185,7 @@ export class GitHub {
 
     let wantSummary = true;
     const pageInfo = Object.fromEntries(
-      cursors.map(
-        (name) => [name, { endCursor: null, hasNextPage: true }],
-      ),
+      cursors.map((name) => [name, { endCursor: null, hasNextPage: true }]),
     ) as Record<string, PageInfo>;
 
     while (!Object.values(pageInfo).every((info) => !info.hasNextPage)) {
@@ -203,9 +202,10 @@ export class GitHub {
       }
 
       const { user } = await this.octokit.graphql<{ user: User }>({
-        query: CONTRIBUTIONS_QUERY_TEMPLATE
-          .replace("{{ROOT_FIELD}}", rootField)
-          .replace("{{PARAMETERS}}", parameters.join(", ")),
+        query: CONTRIBUTIONS_QUERY_TEMPLATE.replace(
+          "{{ROOT_FIELD}}",
+          rootField,
+        ).replace("{{PARAMETERS}}", parameters.join(", ")),
         wantSummary,
         from: from ?? null,
         to: to ?? null,
@@ -230,16 +230,17 @@ export class GitHub {
 
       if (pageInfo.commitCursor.hasNextPage) {
         const commits = collection.commitContributionsByRepository;
-        pageInfo.commitCursor = (
+        pageInfo.commitCursor =
           // All repos with more data have the same cursor; find the first.
-          commits.find(({ contributions }) =>
-            contributions.pageInfo.hasNextPage
-          ) ||
-          // No repos have more data, get the first for a finished cursor.
-          commits[0]
-        )?.contributions.pageInfo ||
-          // No repos; just disable this next iteration.
-          { endCursor: null, hasNextPage: false };
+          (
+            commits.find(
+              ({ contributions }) => contributions.pageInfo.hasNextPage,
+            ) ||
+            // No repos have more data, get the first for a finished cursor.
+            commits[0]
+          )?.contributions.pageInfo ||
+            // No repos; just disable this next iteration.
+            { endCursor: null, hasNextPage: false };
       }
 
       if (pageInfo.issueCursor.hasNextPage) {

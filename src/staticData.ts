@@ -1,8 +1,9 @@
+import { encodeHex } from "@std/encoding/hex";
+
 import {
   type Contributions,
   CONTRIBUTIONS_QUERY_TEMPLATE,
 } from "./github/api.ts";
-import { encodeHex } from "@std/encoding/hex";
 
 /**
  * Version number for the static data file format.

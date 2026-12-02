@@ -18,9 +18,11 @@ export type { ContributionsResponse, OAuthTokenResponse } from "./Api.ts";
 const api = new Api({
   // Remove trailing slash since Api client just appends the path, which always
   // starts with a /.
-  host: (import.meta.env.VITE_BACKEND_URL ||
+  host: (
+    import.meta.env.VITE_BACKEND_URL ||
     import.meta.env.VITE_FRONTEND_URL ||
-    "").replace(/\/+$/, ""),
+    ""
+  ).replace(/\/+$/, ""),
 });
 
 /**

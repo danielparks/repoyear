@@ -1,13 +1,14 @@
 import "./App.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+
 import ErrorBoundary from "./components/ErrorBoundary.tsx";
 import { Footer } from "./components/Footer.tsx";
+import { Icon } from "./components/Icon.tsx";
+import { RepoYearView } from "./components/RepoYearView.tsx";
 import { StatusMessage } from "./components/StatusMessage.tsx";
 import { useStaticCalendar } from "./hooks/useStaticCalendar.ts";
-import { Icon } from "./components/Icon.tsx";
 import { getAppVersion } from "./version.ts";
-import { RepoYearView } from "./components/RepoYearView.tsx";
 
 export function StaticApp() {
   const { calendar, error, loading, fetchedAt } = useStaticCalendar();
@@ -28,10 +29,7 @@ export function StaticApp() {
         </h1>
       </header>
       <RepoYearView calendar={calendar} />
-      <Footer
-        version={getAppVersion()}
-        lastFetched={fetchedAt}
-      />
+      <Footer version={getAppVersion()} lastFetched={fetchedAt} />
     </>
   );
 }

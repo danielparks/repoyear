@@ -25,25 +25,23 @@ export interface CalendarHeatMapProps {
  * Supports optional filtering, highlighting, day selection, and click
  * navigation.
  */
-export function CalendarHeatMap(
-  {
-    calendar,
-    filter = new Filter(),
-    highlight = null,
-    loading = false,
-    clickUrl,
-    selectedDays = new Set(),
-    onDayClick,
-    onDayMouseDown,
-    onDayMouseEnter,
-  }: CalendarHeatMapProps,
-) {
+export function CalendarHeatMap({
+  calendar,
+  filter = new Filter(),
+  highlight = null,
+  loading = false,
+  clickUrl,
+  selectedDays = new Set(),
+  onDayClick,
+  onDayMouseDown,
+  onDayMouseEnter,
+}: CalendarHeatMapProps) {
   const dayMax = calendar.maxContributions();
 
   const handleClick = clickUrl
     ? () => {
-      location.href = clickUrl;
-    }
+        location.href = clickUrl;
+      }
     : undefined;
 
   return (
@@ -83,9 +81,12 @@ export function CalendarHeatMap(
           );
         })}
       </div>
-      {!calendar.hasData() && (loading
-        ? <div className="message">Loading…</div>
-        : <div className="message">No contributions data</div>)}
+      {!calendar.hasData() &&
+        (loading ? (
+          <div className="message">Loading…</div>
+        ) : (
+          <div className="message">No contributions data</div>
+        ))}
     </div>
   );
 }
@@ -110,18 +111,16 @@ export interface GraphDayProps {
  *
  * Can be selected via click.
  */
-export function GraphDay(
-  {
-    day,
-    filter,
-    max,
-    highlight,
-    selected = false,
-    onClick,
-    onMouseDown,
-    onMouseEnter,
-  }: GraphDayProps,
-) {
+export function GraphDay({
+  day,
+  filter,
+  max,
+  highlight,
+  selected = false,
+  onClick,
+  onMouseDown,
+  onMouseEnter,
+}: GraphDayProps) {
   if (day.contributionCount === null) {
     // Day wasn't in calendar summary data. The day might have specific
     // contributions, but that’s generally an error — on Sunday morning GitHub
@@ -142,8 +141,8 @@ export function GraphDay(
   if (count) {
     // If count > max, then log(count)/log(max) returns NaN. Avoid that just in
     // case we calculated the max incorrectly.
-    lightness = 36 * Math.max(1 - Math.log(count) / Math.log(max), 0) ** 0.6 +
-      60;
+    lightness =
+      36 * Math.max(1 - Math.log(count) / Math.log(max), 0) ** 0.6 + 60;
     if (count > max) {
       console.warn(`${day.date}: count (${count}) > max (${max})`);
     }
@@ -197,7 +196,9 @@ export function GraphDay(
       tabIndex={onClick ? 0 : undefined}
     >
       <ol>
-        {subdivisions.map(({ key, style }) => <li key={key} style={style} />)}
+        {subdivisions.map(({ key, style }) => (
+          <li key={key} style={style} />
+        ))}
       </ol>
     </div>
   );

@@ -1,6 +1,6 @@
 import "./RepositoryList.css";
-import { Calendar, Filter, Repository } from "../model/index.ts";
 import { GitHubMark } from "../github/GitHubMark.tsx";
+import { Calendar, Filter, Repository } from "../model/index.ts";
 
 /**
  * Displays a filterable list of repositories.
@@ -8,14 +8,17 @@ import { GitHubMark } from "../github/GitHubMark.tsx";
  * Allows users to toggle repository visibility and highlights repositories
  * on hover.
  */
-export function RepositoryList(
-  { calendar, filter, setFilter, setHighlight }: {
-    calendar: Calendar;
-    filter: Filter;
-    setFilter: React.Dispatch<React.SetStateAction<Filter>>;
-    setHighlight: React.Dispatch<React.SetStateAction<string | null>>;
-  },
-) {
+export function RepositoryList({
+  calendar,
+  filter,
+  setFilter,
+  setHighlight,
+}: {
+  calendar: Calendar;
+  filter: Filter;
+  setFilter: React.Dispatch<React.SetStateAction<Filter>>;
+  setHighlight: React.Dispatch<React.SetStateAction<string | null>>;
+}) {
   function onChange(event: React.ChangeEvent<HTMLInputElement>) {
     const url = event.currentTarget.value;
     const newFilter = filter.clone();
@@ -33,7 +36,7 @@ export function RepositoryList(
                 setHighlight(repo.url);
               }}
               onMouseLeave={() => {
-                setHighlight((old) => old == repo.url ? null : old);
+                setHighlight((old) => (old == repo.url ? null : old));
               }}
             >
               <input
@@ -45,9 +48,7 @@ export function RepositoryList(
               <h3>
                 <RepositoryName repo={repo} />
               </h3>
-              <span className="contribution-count">
-                {repo.contributions}
-              </span>
+              <span className="contribution-count">{repo.contributions}</span>
             </label>
           </li>
         ))}
@@ -74,7 +75,11 @@ export function RepositoryName({ repo }: { repo: Repository }) {
     return <span style={{ color: repo.color() }}>{name}</span>;
   } else if (repo.url.startsWith("http:") || repo.url.startsWith("https:")) {
     // I don’t think there’s any way to get here.
-    return <a style={{ color: repo.color() }} href={repo.url}>{repo.url}</a>;
+    return (
+      <a style={{ color: repo.color() }} href={repo.url}>
+        {repo.url}
+      </a>
+    );
   } else {
     // could be "unknown"
     return <span style={{ color: repo.color() }}>{repo.url}</span>;

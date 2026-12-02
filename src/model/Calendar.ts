@@ -1,6 +1,5 @@
 import * as github from "../github/api.ts";
 import * as gql from "../github/gql.ts";
-import { Repository, RepositorySource } from "./Repository.ts";
 import {
   Day,
   EPOCH_DAY_MAX,
@@ -9,6 +8,7 @@ import {
   toEpochDays,
 } from "./Day.ts";
 import { ALL_ON, Filter } from "./Filter.ts";
+import { Repository, RepositorySource } from "./Repository.ts";
 
 /**
  * Represents a user’s contribution calendar over a date range.
@@ -91,14 +91,17 @@ export class Calendar {
   /**
    * Creates a Calendar from GitHub and/or local contributions data.
    */
-  static fromContributions(
-    { gitHub = [], local = [], endDate, years = 1 }: {
-      gitHub?: github.Contributions[];
-      local?: Record<string, number[]>[];
-      endDate: Date;
-      years?: number;
-    },
-  ): Calendar {
+  static fromContributions({
+    gitHub = [],
+    local = [],
+    endDate,
+    years = 1,
+  }: {
+    gitHub?: github.Contributions[];
+    local?: Record<string, number[]>[];
+    endDate: Date;
+    years?: number;
+  }): Calendar {
     const calendar = Calendar.fromYears(gitHub[0]?.name || "", endDate, years);
     local.forEach((contrib) => calendar.#updateFromLocal(contrib));
     calendar.appendGitHubUpdates(gitHub);
@@ -187,7 +190,10 @@ export class Calendar {
     }
 
     for (const entry of contributions.commits) {
-      const { repository, contributions: { nodes } } = entry;
+      const {
+        repository,
+        contributions: { nodes },
+      } = entry;
       for (const node of github.cleanNodes(nodes)) {
         // Using addCommits rather than setCommits in case GitHub ever returns
         // multiple nodes for the same repo/date pair in one response.
@@ -236,7 +242,8 @@ export class Calendar {
    * Update calendar with local contributions.
    */
   #updateFromLocal(contributions: Record<string, number[]>) {
-    let firstEpochDay = EPOCH_DAY_MIN, lastEpochDay = EPOCH_DAY_MAX;
+    let firstEpochDay = EPOCH_DAY_MIN,
+      lastEpochDay = EPOCH_DAY_MAX;
     if (this.days[0]) {
       firstEpochDay = this.days[0].epochDay();
       lastEpochDay = firstEpochDay + this.days.length - 1;
@@ -244,7 +251,8 @@ export class Calendar {
 
     for (const name in contributions) {
       const repository = this.internRepository({ url: `local:${name}` });
-      let previousEpochDay = EPOCH_DAY_MIN, commits = 0;
+      let previousEpochDay = EPOCH_DAY_MIN,
+        commits = 0;
 
       // If we recorded data for a day, update it in the calendar.
       const updateDay = () => {
@@ -255,8 +263,9 @@ export class Calendar {
             firstEpochDay = previousEpochDay;
           }
 
-          this.days[previousEpochDay - firstEpochDay]!.forRepo(repository)
-            .setCommits(commits);
+          this.days[previousEpochDay - firstEpochDay]!.forRepo(
+            repository,
+          ).setCommits(commits);
         }
       };
 
@@ -348,7 +357,7 @@ export class Calendar {
    */
   filteredRepos(filter: Filter): Repository[] {
     return [...this.repositories.values()].filter((repo) =>
-      filter.isOn(repo.url)
+      filter.isOn(repo.url),
     );
   }
 

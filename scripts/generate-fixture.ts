@@ -1,7 +1,8 @@
 #!/usr/bin/env -S deno run -A
 
-import { type Contributions, GitHub } from "../src/github/api.ts";
 import * as path from "@std/path";
+
+import { type Contributions, GitHub } from "../src/github/api.ts";
 
 const DEFAULT_OUTPUT = path.join(
   import.meta.dirname || ".",
@@ -27,8 +28,8 @@ Options:
 
 function parseArgs() {
   const args = Deno.args;
-  let token = Deno.env.get("GITHUB_READONLY_TOKEN") ||
-    Deno.env.get("GITHUB_TOKEN");
+  let token =
+    Deno.env.get("GITHUB_READONLY_TOKEN") || Deno.env.get("GITHUB_TOKEN");
   let username: string | undefined;
   let years = 1;
   let output: string | undefined;
@@ -112,16 +113,16 @@ async function main() {
       // Extract the calendar start date from the first chunk so we can derive
       // the date range for the next (earlier) year.
       if (calendarStart === undefined && contribution.calendar) {
-        calendarStart = contribution.calendar.weeks[0]?.contributionDays[0]
-          ?.date;
+        calendarStart =
+          contribution.calendar.weeks[0]?.contributionDays[0]?.date;
       }
 
-      const commitCount = contribution.commits.map(
-        ({ contributions }) =>
-          (contributions.nodes ?? []).map(
-            (node) => node?.commitCount ?? 0,
-          ),
-      ).flat().reduce((sum, n) => sum + n, 0);
+      const commitCount = contribution.commits
+        .map(({ contributions }) =>
+          (contributions.nodes ?? []).map((node) => node?.commitCount ?? 0),
+        )
+        .flat()
+        .reduce((sum, n) => sum + n, 0);
 
       console.log(
         `  chunk ${contributions.length} (` +

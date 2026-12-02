@@ -62,7 +62,7 @@ This project has pre-commit hooks that check formatting and linting.
 
 Before committing frontend changes, you will want to run something like:
 
-    deno check --quiet && deno lint --fix && deno fmt
+    deno check --quiet && deno lint --fix && deno run fmt
 
 Before committing frontend changes, you will want to run something like:
 

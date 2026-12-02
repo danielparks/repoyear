@@ -2,5 +2,5 @@
 extend-exclude = [
   "/target",
   "/src/github/gql.ts", # Generated
-  "/src/github/schema.graphql" # Third-party
+  "/src/github/schema.graphql", # Third-party
 ]

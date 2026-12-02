@@ -8,9 +8,11 @@ export interface FooterProps {
   githubAppLink?: boolean;
 }
 
-export function Footer(
-  { version, lastFetched, githubAppLink = false }: FooterProps,
-) {
+export function Footer({
+  version,
+  lastFetched,
+  githubAppLink = false,
+}: FooterProps) {
   return (
     <footer>
       <p>
@@ -23,8 +25,10 @@ export function Footer(
       {githubAppLink && (
         <p>
           <a
-            href={"https://github.com/settings/connections/applications/" +
-              import.meta.env.VITE_GITHUB_CLIENT_ID}
+            href={
+              "https://github.com/settings/connections/applications/" +
+              import.meta.env.VITE_GITHUB_CLIENT_ID
+            }
           >
             Manage GitHub access
           </a>

@@ -1,11 +1,13 @@
 /**
  * A URL or a `Repository`-shaped object.
  */
-export type RepositorySource = string | {
-  url: string;
-  isFork?: boolean;
-  isPrivate?: boolean;
-};
+export type RepositorySource =
+  | string
+  | {
+      url: string;
+      isFork?: boolean;
+      isPrivate?: boolean;
+    };
 
 /**
  * Represents a GitHub repository with contribution tracking.

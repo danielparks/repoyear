@@ -1,10 +1,11 @@
 import "@testing-library/jest-dom/vitest";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import fixtureData from "./__fixtures__/github.json" with { type: "json" };
 import App from "./App.tsx";
 import type { Contributions } from "./github/api.ts";
-import fixtureData from "./__fixtures__/github.json" with { type: "json" };
 
 class MockHttpError extends Error {
   status = 401;
@@ -83,10 +84,7 @@ function renderApp() {
 
   render(
     <QueryClientProvider client={queryClient}>
-      <App
-        frontendUrl="/"
-        githubClientId="CLIENT_ID"
-      />
+      <App frontendUrl="/" githubClientId="CLIENT_ID" />
     </QueryClientProvider>,
   );
 }
@@ -110,13 +108,14 @@ describe("App smoke test", () => {
     renderApp();
 
     expect(screen.queryAllByText(/RepoYear/i)).not.toHaveLength(0);
-    expect(document.querySelector(".calendar-heat-map"))
-      .toBeInTheDocument();
+    expect(document.querySelector(".calendar-heat-map")).toBeInTheDocument();
 
-    await waitFor(() => {
-      expect(screen.queryByText(/Session expired/i))
-        .toBeInTheDocument();
-    }, { timeout: 500 });
+    await waitFor(
+      () => {
+        expect(screen.queryByText(/Session expired/i)).toBeInTheDocument();
+      },
+      { timeout: 500 },
+    );
   });
 
   it("should refresh if the token is expired", async () => {
@@ -126,22 +125,31 @@ describe("App smoke test", () => {
     );
     renderApp();
 
-    expect(screen.queryByText(/Loading/i, { selector: "button" }))
-      .toBeInTheDocument();
+    expect(
+      screen.queryByText(/Loading/i, { selector: "button" }),
+    ).toBeInTheDocument();
 
-    await waitFor(() => {
-      const { name } = fixtureData[0] as Contributions;
-      expect(screen.getByText("RepoYear:")).toBeInTheDocument();
-      expect(screen.getByText(name)).toBeInTheDocument();
+    await waitFor(
+      () => {
+        const { name } = fixtureData[0] as Contributions;
+        expect(screen.getByText("RepoYear:")).toBeInTheDocument();
+        expect(screen.getByText(name)).toBeInTheDocument();
 
-      expect(document.querySelector(".calendar-heat-map"))
-        .toBeInTheDocument();
-    }, { timeout: 1000 });
+        expect(
+          document.querySelector(".calendar-heat-map"),
+        ).toBeInTheDocument();
+      },
+      { timeout: 1000 },
+    );
 
-    await waitFor(() => {
-      expect(screen.queryByText(/Loading/i, { selector: "button" })).not
-        .toBeInTheDocument();
-    }, { timeout: 5000 });
+    await waitFor(
+      () => {
+        expect(
+          screen.queryByText(/Loading/i, { selector: "button" }),
+        ).not.toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
   });
 
   it("should load and render contributions from fixture data", async () => {
@@ -151,21 +159,30 @@ describe("App smoke test", () => {
     );
     renderApp();
 
-    expect(screen.queryByText(/Loading/i, { selector: "button" }))
-      .toBeInTheDocument();
+    expect(
+      screen.queryByText(/Loading/i, { selector: "button" }),
+    ).toBeInTheDocument();
 
-    await waitFor(() => {
-      const { name } = fixtureData[0] as Contributions;
-      expect(screen.getByText("RepoYear:")).toBeInTheDocument();
-      expect(screen.getByText(name)).toBeInTheDocument();
+    await waitFor(
+      () => {
+        const { name } = fixtureData[0] as Contributions;
+        expect(screen.getByText("RepoYear:")).toBeInTheDocument();
+        expect(screen.getByText(name)).toBeInTheDocument();
 
-      expect(document.querySelector(".calendar-heat-map"))
-        .toBeInTheDocument();
-    }, { timeout: 500 });
+        expect(
+          document.querySelector(".calendar-heat-map"),
+        ).toBeInTheDocument();
+      },
+      { timeout: 500 },
+    );
 
-    await waitFor(() => {
-      expect(screen.queryByText(/Loading/i, { selector: "button" })).not
-        .toBeInTheDocument();
-    }, { timeout: 5000 });
+    await waitFor(
+      () => {
+        expect(
+          screen.queryByText(/Loading/i, { selector: "button" }),
+        ).not.toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
   });
 });

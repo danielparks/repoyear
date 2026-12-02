@@ -1,6 +1,6 @@
-import { Repository } from "./Repository.ts";
-import { ALL_ON, Filter } from "./Filter.ts";
 import { sum } from "../util.ts";
+import { ALL_ON, Filter } from "./Filter.ts";
+import { Repository } from "./Repository.ts";
 
 // The Swedish locale uses ISO 8601.
 const ISO8601 = new Intl.DateTimeFormat("sv");
@@ -16,10 +16,7 @@ export class Day {
   contributionCount: number | null = null;
   repositories: Map<string, RepositoryDay> = new Map();
 
-  constructor(
-    date: Date,
-    contributionCount: number | null = null,
-  ) {
+  constructor(date: Date, contributionCount: number | null = null) {
     // FIXME? ensure it's midnight local time?
     this.date = date;
     this.contributionCount = contributionCount;
@@ -47,8 +44,7 @@ export class Day {
    */
   hasData() {
     // FIXME knownContributionCount is inefficient
-    return this.contributionCount !== null ||
-      this.knownContributionCount() > 0;
+    return this.contributionCount !== null || this.knownContributionCount() > 0;
   }
 
   /**
@@ -73,7 +69,7 @@ export class Day {
    */
   filteredRepos(filter: Filter): RepositoryDay[] {
     return [...this.repositories.values()].filter((repoDay) =>
-      filter.isOn(repoDay.url())
+      filter.isOn(repoDay.url()),
     );
   }
 
@@ -214,7 +210,13 @@ export class RepositoryDay {
    * Returns the contribution count for this repository on this day.
    */
   count() {
-    return this.created + this.commitCount + this.issues.size + this.prs.size +
-      this.reviews.size + this.unknownCount;
+    return (
+      this.created +
+      this.commitCount +
+      this.issues.size +
+      this.prs.size +
+      this.reviews.size +
+      this.unknownCount
+    );
   }
 }

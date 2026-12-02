@@ -8,24 +8,27 @@
  * `calendar: undefined`.
  */
 import { assert, assertEquals } from "@std/assert";
-import { Calendar, Day } from "./index.ts";
+
 import type { Contributions } from "../github/api.ts";
+import { Calendar, Day } from "./index.ts";
 
 const REPO_URL = "https://github.com/test/repo";
 const REPO = { url: REPO_URL, isFork: false, isPrivate: false };
 
 /** Build a commit contributions-by-repo entry for a set of date/count pairs. */
 function commitsEntry(dates: Array<[string, number]>) {
-  return [{
-    repository: REPO,
-    contributions: {
-      nodes: dates.map(([date, count]) => ({
-        commitCount: count,
-        isRestricted: false,
-        occurredAt: `${date}T12:00:00Z`,
-      })),
+  return [
+    {
+      repository: REPO,
+      contributions: {
+        nodes: dates.map(([date, count]) => ({
+          commitCount: count,
+          isRestricted: false,
+          occurredAt: `${date}T12:00:00Z`,
+        })),
+      },
     },
-  }];
+  ];
 }
 
 /** Build a function to build a list of $key contribution nodes. */
@@ -71,11 +74,13 @@ function summaryChunk(
     calendar: {
       totalContributions: dates.reduce((s, [, n]) => s + n, 0),
       weeks: dates.map(([date, count]) => ({
-        contributionDays: [{
-          date,
-          contributionCount: count,
-          contributionLevel: count > 0 ? "FIRST_QUARTILE" : "NONE",
-        }],
+        contributionDays: [
+          {
+            date,
+            contributionCount: count,
+            contributionLevel: count > 0 ? "FIRST_QUARTILE" : "NONE",
+          },
+        ],
       })),
     },
     ...partial,
@@ -93,9 +98,7 @@ function makeDayCountAssert(name: string, method: NumberMethodNames<Day>) {
     assertEquals(
       func.apply(day, []),
       expected,
-      `${day.dateString()} ${name} should equal ${expected}${
-        message && ": " + message
-      }`,
+      `${day.dateString()} ${name} should equal ${expected}${message && ": " + message}`,
     );
   };
 }
@@ -109,9 +112,7 @@ function assertContributionCount(
   assertEquals(
     day.contributionCount,
     expected,
-    `${day.dateString()} contributionCount should equal ${expected}${
-      message && ": " + message
-    }`,
+    `${day.dateString()} contributionCount should equal ${expected}${message && ": " + message}`,
   );
 }
 
@@ -146,7 +147,10 @@ const assertUnknowns = makeDayCountAssert("unknowns", "unknownCount");
 Deno.test("Calendar should link commits from paginated second chunk", () => {
   const gitHub: Contributions[] = [
     summaryChunk(
-      [["2024-06-01", 1], ["2024-06-15", 1]],
+      [
+        ["2024-06-01", 1],
+        ["2024-06-15", 1],
+      ],
       { commits: commitsEntry([["2024-06-01", 1]]) },
     ),
     // Second page: same year, no summary calendar.
@@ -182,7 +186,10 @@ Deno.test("Calendar should link commits from paginated second chunk", () => {
 Deno.test("Calendar should link issues from paginated second chunk", () => {
   const gitHub: Contributions[] = [
     summaryChunk(
-      [["2024-06-01", 1], ["2024-06-15", 1]],
+      [
+        ["2024-06-01", 1],
+        ["2024-06-15", 1],
+      ],
       { issues: issueNodes([["2024-06-01", 1]]) },
     ),
     paginatedChunk({ issues: issueNodes([["2024-06-15", 2]]) }),
@@ -208,7 +215,10 @@ Deno.test("Calendar should link issues from paginated second chunk", () => {
 Deno.test("Calendar should link PRs from paginated second chunk", () => {
   const gitHub: Contributions[] = [
     summaryChunk(
-      [["2024-06-01", 1], ["2024-06-15", 1]],
+      [
+        ["2024-06-01", 1],
+        ["2024-06-15", 1],
+      ],
       { prs: prNodes([["2024-06-01", 1]]) },
     ),
     paginatedChunk({ prs: prNodes([["2024-06-15", 2]]) }),
@@ -234,7 +244,10 @@ Deno.test("Calendar should link PRs from paginated second chunk", () => {
 Deno.test("Calendar should link PR reviews from paginated second chunk", () => {
   const gitHub: Contributions[] = [
     summaryChunk(
-      [["2024-06-01", 1], ["2024-06-15", 1]],
+      [
+        ["2024-06-01", 1],
+        ["2024-06-15", 1],
+      ],
       { reviews: reviewNodes([["2024-06-01", 1]]) },
     ),
     paginatedChunk({ reviews: reviewNodes([["2024-06-15", 2]]) }),
@@ -264,14 +277,20 @@ Deno.test("Calendar should link paginated events across multiple years", () => {
   const gitHub: Contributions[] = [
     // Year 0 (2024): page 1 — has summary, first event.
     summaryChunk(
-      [["2024-06-01", 1], ["2024-06-15", 1]],
+      [
+        ["2024-06-01", 1],
+        ["2024-06-15", 1],
+      ],
       { commits: commitsEntry([["2024-06-01", 1]]) },
     ),
     // Year 0 (2024): page 2 — no summary, second event for the same year.
     paginatedChunk({ commits: commitsEntry([["2024-06-15", 1]]) }),
     // Year 1 (2023): page 1 — has summary, first event.
     summaryChunk(
-      [["2023-06-01", 1], ["2023-06-15", 1]],
+      [
+        ["2023-06-01", 1],
+        ["2023-06-15", 1],
+      ],
       { commits: commitsEntry([["2023-06-01", 1]]) },
     ),
     // Year 1 (2023): page 2 — no summary, second event for the older year.
@@ -284,9 +303,12 @@ Deno.test("Calendar should link paginated events across multiple years", () => {
     years: 2,
   }).daysByDate();
 
-  for (
-    const dateStr of ["2024-06-01", "2024-06-15", "2023-06-01", "2023-06-15"]
-  ) {
+  for (const dateStr of [
+    "2024-06-01",
+    "2024-06-15",
+    "2023-06-01",
+    "2023-06-15",
+  ]) {
     const day = days.get(dateStr)!;
     assertContributionCount(day, 1);
     assertContributions(day, 1);
@@ -308,13 +330,15 @@ Deno.test("Calendar should not double-count via paginated chunks at year boundar
   // Year 1's paginated page has an event for 2024-06-01.
   // That event must NOT be added on top of what year 0 already recorded.
   const gitHub: Contributions[] = [
-    summaryChunk(
-      [["2024-06-01", 2]],
-      { commits: commitsEntry([["2024-06-01", 2]]) },
-    ),
+    summaryChunk([["2024-06-01", 2]], {
+      commits: commitsEntry([["2024-06-01", 2]]),
+    }),
     // Year 1 summary also covers the boundary day (GitHub overlap quirk).
     summaryChunk(
-      [["2023-06-01", 1], ["2024-06-01", 2]],
+      [
+        ["2023-06-01", 1],
+        ["2024-06-01", 2],
+      ],
       { commits: commitsEntry([["2023-06-01", 1]]) },
     ),
     // Year 1 paginated page — the boundary day event must not be added again.
