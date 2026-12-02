@@ -6,7 +6,15 @@ All notable changes to this project will be documented in this file.
 
 ### Security
 
-- Upgrade h2 to fix [RUSTSEC-2026-0258](https://rustsec.org/advisories/RUSTSEC-2026-0258). It’s unclear if this crate was affected.
+- Upgrade h2 to fix [RUSTSEC-2026-0258]. It’s unclear if this crate was affected.
 - Upgrade spin to avoid yanked version.
-- Upgrade tokio to fix [RUSTSEC-2026-0386](https://rustsec.org/advisories/RUSTSEC-2026-0386) (I/O safety). It’s unclear if this crate was affected.
-- Upgrade futures and hyper to avoid unmaintained pin-utils crate ([RUSTSEC-2026-0441](https://rustsec.org/advisories/RUSTSEC-2026-0441)).
+- Upgrade tokio to fix [RUSTSEC-2026-0386] (I/O safety). It’s unclear if this crate was affected.
+- Upgrade futures and hyper to avoid unmaintained pin-utils crate ([RUSTSEC-2026-0441]).
+- Upgrade [git2] version to avoid two vulnerabilities ([RUSTSEC-2026-0183] and [RUSTSEC-2026-0184]).
+
+[RUSTSEC-2026-0258]: https://rustsec.org/advisories/RUSTSEC-2026-0258
+[RUSTSEC-2026-0386]: https://rustsec.org/advisories/RUSTSEC-2026-0386
+[RUSTSEC-2026-0441]: https://rustsec.org/advisories/RUSTSEC-2026-0441
+[git2]: https://crates.io/crates/git2
+[RUSTSEC-2026-0183]: https://rustsec.org/advisories/RUSTSEC-2026-0183
+[RUSTSEC-2026-0184]: https://rustsec.org/advisories/RUSTSEC-2026-0184
