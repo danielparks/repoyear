@@ -23,6 +23,9 @@ pub fn scan_repo_path<P: AsRef<Path>>(path: P) -> anyhow::Result<Vec<i64>> {
 
 /// Scan history of a repository and commit dates as seconds since 1970.
 ///
+/// This returns `Ok([])` for repos where *any* remotes are GitHub on the theory
+/// GitHub is the canonical repository.
+///
 /// # Errors
 ///
 /// Returns an error if there was a problem with the repository. Returns
@@ -40,8 +43,7 @@ pub fn scan_repo(repo: &Repository) -> anyhow::Result<Vec<i64>> {
             && (url.starts_with("git@github.com:")
                 || url.starts_with("https://github.com/"))
         {
-            // GitHub remote. Skip; any local commits are equivalent to branch
-            // commits on GitHub.
+            // GitHub remote. Skip; GitHub is likely the canonical repository.
             return Ok(Vec::new());
         }
         // FIXME warn about non UTF-8?
@@ -345,6 +347,21 @@ mod tests {
     }
 
     #[test]
+    fn scan_repo_returns_history_for_ssh_non_github_remote() {
+        let home = Home::init(testdir!());
+        let repo = home.git_init("repo");
+        repo.make_commit(0);
+        repo.git([
+            "remote",
+            "add",
+            "origin",
+            "git@git.example.com:example/repo.git",
+        ]);
+
+        assert!(let Ok([_]) = scan_repo_path(repo.path()).as_deref());
+    }
+
+    #[test]
     fn scan_repo_skips_if_any_remote_is_github() {
         let home = Home::init(testdir!());
         let repo = home.git_init("repo");
@@ -362,9 +379,6 @@ mod tests {
             "https://github.com/example/repo.git",
         ]);
 
-        // Documents current behavior: a single GitHub remote is enough to
-        // skip the whole repo, even if other remotes aren't GitHub. Worth
-        // confirming this is actually intended.
         assert!(scan_repo_path(repo.path()).unwrap().is_empty());
     }
 
