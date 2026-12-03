@@ -1,11 +1,6 @@
-# Deno seems to require .env instead of .env.local
 /.env
 
 .github-token
-
-# Rust
-/target
-*.rs.bk
 
 # Logs
 /logs
@@ -16,7 +11,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-/node_modules
+node_modules
 dist
 dist-ssr
 *.local
@@ -31,3 +26,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Bundled scripts (see tsdown.config.ts)
+/dist-scripts
+
+# pnpm store, when pnpm decides to keep it in the project
+/.pnpm-store

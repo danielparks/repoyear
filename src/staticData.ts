@@ -1,5 +1,3 @@
-import { encodeHex } from "@std/encoding/hex";
-
 import {
   type Contributions,
   CONTRIBUTIONS_QUERY_TEMPLATE,
@@ -25,5 +23,8 @@ export interface StaticDataFile {
  */
 export async function getQueryHash(): Promise<string> {
   const data = new TextEncoder().encode(CONTRIBUTIONS_QUERY_TEMPLATE);
-  return encodeHex(await crypto.subtle.digest("SHA-256", data));
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join(
+    "",
+  );
 }

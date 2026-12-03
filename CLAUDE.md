@@ -5,10 +5,17 @@ map, much like the one GitHub has. It displays a 53 by 7 grid with each cell
 representing a day. Cells may contain multiple color segments indicating which
 repositories were contributed to.
 
-It has two parts:
+It has three parts:
 
-1. A React/TypeScript app in the root directory. This is run with `deno`.
-2. A Rust API server in `backend/`.
+1. A React/TypeScript app in the root directory.
+2. A TypeScript API server in `backend/` (a pnpm workspace package with its own
+   `package.json`).
+3. The API contract in `shared/` (workspace package `repoyear-api`): Zod schemas
+   and route paths imported by both of the above.
+
+Both run on Node 26 and are managed with `pnpm`. Node uses type stripping to run
+the TypeScript directly, so source must use only erasable syntax: no `enum`, no
+constructor parameter properties. `tsc` enforces this with `erasableSyntaxOnly`.
 
 ## Codebase structure
 
@@ -29,12 +36,22 @@ The app has three modes, each with its own HTML file and TypeScript entry point:
 - **`components/`** - React components
 - **`hooks/`** - React hooks
 - **`github/`** - GitHub GraphQL API client and types
-- **`api/`** - Backend API client (generated from OpenAPI spec)
+- **`api/`** - Backend API client; validates responses against the schemas in
+  `shared/`
 - **`__fixtures__`** - Test data
 
 ### Backend structure (`backend/`)
 
-Rust API server that handles OAuth token exchange with GitHub.
+TypeScript/Node API server that scans local git repositories for contribution
+history not visible to GitHub, and handles OAuth token exchange with GitHub.
+
+Uses Hono. Request and response schemas live in `shared/` (`repoyear-api`),
+which must not depend on Hono, Node, or the DOM. The backend validates requests
+with them, and the frontend validates responses at runtime, so a type change
+shows up as a type error on both sides. Because an older frontend may talk to a
+newer backend (the static builds are not redeployed with the server), response
+changes must be backward compatible: add optional fields, don't remove or
+retype them, and don't use `z.strictObject` on responses.
 
 ### Key concepts
 
@@ -44,13 +61,14 @@ Rust API server that handles OAuth token exchange with GitHub.
 - Each day can have contributions to multiple repositories, visualized with
   multiple colors per grid cell
 
-## Working with `deno` instead of `npm`
+## Dependencies and scripts
 
-Instead of using `npm install package`, use `deno add npm:package` (use `-D` to
-add a development dependency just like with `npm`).
+Use `pnpm add package` (with `-D` for a development dependency; add `-w` or
+`--filter repoyear-backend` to pick the package).
 
-As much configuration as possible should be put in `package.json` rather than
-`deno.jsonc`.
+The static data scripts in `scripts/` and the backend are bundled into
+self-contained `.mjs` files (`pnpm build:scripts`, `pnpm --filter
+repoyear-backend build`) so that deploying them only requires Node.
 
 ## Branching
 
@@ -58,16 +76,14 @@ When creating a branch, prefix it with "claude-".
 
 ## Committing
 
-This project has pre-commit hooks that check formatting and linting.
+This project has pre-commit hooks that check formatting, linting, types, and
+tests.
 
-Before committing frontend changes, you will want to run something like:
+Before committing, you will want to run something like:
 
-    deno check --quiet && deno lint --fix && deno run fmt
+    pnpm fmt && pnpm lint:fix && pnpm typecheck
 
-Before committing frontend changes, you will want to run something like:
-
-    cargo clippy --quiet --all-features --all-targets --fix --allow-dirty
-    cargo +nightly fmt
+Formatting is `oxfmt`; linting is `oxlint` with type-aware rules.
 
 ## Changelog
 

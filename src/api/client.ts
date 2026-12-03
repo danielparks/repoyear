@@ -1,42 +1,80 @@
 /**
- * Type-safe API client for the backend.
+ * Client for the backend API.
  *
- * This client uses the Oxide OpenAPI generator which provides excellent error
- * handling including proper handling of empty 500 responses.
+ * Request and response shapes come from the `repoyear-api` workspace package,
+ * which the backend also uses. Responses are validated at runtime, since the
+ * backend may be a different version than this frontend.
  */
 
-import Api from "./Api.ts";
-import type { ApiResult, OAuthTokenResponse } from "./Api.ts";
-export type { ContributionsResponse, OAuthTokenResponse } from "./Api.ts";
+import {
+  ContributionsResponseSchema,
+  ErrorResponseSchema,
+  OAuthTokenResponseSchema,
+  paths,
+} from "repoyear-api";
+import type { OAuthTokenResponse } from "repoyear-api";
+import * as z from "zod/mini";
+
+export type { OAuthTokenResponse } from "repoyear-api";
 
 /**
- * API client instance configured for the backend.
- *
- * The baseURL defaults to the current origin, which works with the Vite dev
- * proxy that forwards `/api` to the backend on port 3000.
+ * The backend's base URL. The default is the current origin, which works with
+ * the Vite dev proxy that forwards `/api` to the backend on port 3000.
  */
-const api = new Api({
-  // Remove trailing slash since Api client just appends the path, which always
-  // starts with a /.
-  host: (
-    import.meta.env.VITE_BACKEND_URL ||
-    import.meta.env.VITE_FRONTEND_URL ||
-    ""
-  ).replace(/\/+$/, ""),
-});
+const host = (
+  import.meta.env.VITE_BACKEND_URL ||
+  import.meta.env.VITE_FRONTEND_URL ||
+  ""
+).replace(/\/+$/, "");
+
+async function get<S extends z.ZodMiniType>(
+  context: string,
+  path: string,
+  schema: S,
+  query?: Record<string, string>,
+): Promise<z.output<S>> {
+  const url = `${host}${path}${query ? `?${new URLSearchParams(query)}` : ""}`;
+
+  let response: Response;
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    throw new Error(`${context} request failed: ${String(error)}`, {
+      cause: error,
+    });
+  }
+
+  const body: unknown = await response.json().catch(() => undefined);
+
+  if (!response.ok) {
+    const error = z.safeParse(ErrorResponseSchema, body);
+    throw new Error(
+      error.success
+        ? `${context} API error: ${error.data.message}`
+        : `${context} API error: HTTP ${response.status}`,
+    );
+  }
+
+  const parsed = z.safeParse(schema, body);
+  if (!parsed.success) {
+    throw new Error(
+      `${context} API returned an unexpected response. The backend may be ` +
+        `a different version than the frontend. ${z.prettifyError(parsed.error)}`,
+    );
+  }
+  return parsed.data;
+}
 
 /**
  * Get local contributions from backend.
  */
 export async function getContributions(): Promise<Record<string, number[]>> {
-  const result = await api.methods.contributions({});
-  if (result.type === "error") {
-    throw new Error(`Contributions API error: ${result.data.message}`);
-  } else if (result.type === "client_error") {
-    throw new Error(`Contributions client error: ${result.error.message}`);
-  } else {
-    return result.data.repos;
-  }
+  const response = await get(
+    "Contributions",
+    paths.contributions,
+    ContributionsResponseSchema,
+  );
+  return response.repos;
 }
 
 /**
@@ -45,13 +83,10 @@ export async function getContributions(): Promise<Record<string, number[]>> {
  * @param code - The authorization code from GitHub OAuth callback
  * @returns The token response on success
  */
-export async function exchangeOAuthCode(
-  code: string,
-): Promise<OAuthTokenResponse> {
-  return toOAuthTokenResponse(
-    "callback",
-    await api.methods.oauthCallback({ query: { code } }),
-  );
+export function exchangeOAuthCode(code: string): Promise<OAuthTokenResponse> {
+  return get("OAuth callback", paths.oauthCallback, OAuthTokenResponseSchema, {
+    code,
+  });
 }
 
 /**
@@ -60,27 +95,10 @@ export async function exchangeOAuthCode(
  * @param refreshToken - The refresh token from the initial OAuth exchange
  * @returns The new token response on success
  */
-export async function refreshOAuthToken(
+export function refreshOAuthToken(
   refreshToken: string,
 ): Promise<OAuthTokenResponse> {
-  return toOAuthTokenResponse(
-    "refresh",
-    await api.methods.oauthRefresh({ query: { refreshToken } }),
-  );
-}
-
-/**
- * Check for errors and convert API response type to our response type.
- */
-function toOAuthTokenResponse(
-  context: string,
-  result: ApiResult<OAuthTokenResponse>,
-): OAuthTokenResponse {
-  if (result.type === "error") {
-    throw new Error(`OAuth ${context} API error: ${result.data.message}`);
-  } else if (result.type === "client_error") {
-    throw new Error(`OAuth ${context} client error: ${result.error.message}`);
-  } else {
-    return result.data;
-  }
+  return get("OAuth refresh", paths.oauthRefresh, OAuthTokenResponseSchema, {
+    refreshToken,
+  });
 }

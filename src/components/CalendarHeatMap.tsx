@@ -56,7 +56,7 @@ export function CalendarHeatMap({
           const month = saturday.getMonth();
           return (
             <div
-              key={`week ${week[0].date}`}
+              key={`week ${week[0].date.toString()}`}
               className={`week ${saturday.getDate() <= 7 ? "first" : ""}`}
             >
               <div className={`month ${month === 0 ? "january" : ""}`}>
@@ -144,7 +144,7 @@ export function GraphDay({
     lightness =
       36 * Math.max(1 - Math.log(count) / Math.log(max), 0) ** 0.6 + 60;
     if (count > max) {
-      console.warn(`${day.date}: count (${count}) > max (${max})`);
+      console.warn(`${day.date.toString()}: count (${count}) > max (${max})`);
     }
   }
 

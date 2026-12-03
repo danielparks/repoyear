@@ -1,38 +1,37 @@
 # repoyear-backend
 
-Generated from template https://github.com/danielparks/danielparks-template.rs
-with [cargo-generate](https://github.com/ashleygwilliams/cargo-generate).
+The RepoYear backend scans local git repositories for contribution history not
+visible to GitHub, and proxies GitHub OAuth token exchange for the frontend.
+Written in TypeScript; runs on [Node].
 
 ## Installation
 
+The backend is a single self-contained JavaScript file. It only needs [Node] 26
+or later.
+
+### Bundle
+
+Download `repoyear-backend.mjs` from the [GitHub releases page][releases], then
+run it with Node:
+
 ```sh
-cargo install repoyear-backend
+node repoyear-backend.mjs <subcommand>
 ```
 
-If you have [`cargo binstall`][binstall], you can use it to download and install
-a binary:
+(It has a `#!/usr/bin/env node` line, so after `chmod +x` you can run it
+directly.)
+
+### Source
+
+With [Node] 26 and [pnpm] installed, from the repository root:
 
 ```sh
-cargo binstall repoyear-backend
+pnpm install
+pnpm --filter repoyear-backend start <subcommand>
 ```
 
-Finally, you can download binaries directly from the
-[GitHub releases page][releases]. Just extract the archive and copy the file
-inside into your `$PATH`, e.g. `/usr/local/bin`. The most common ones are:
-
-- Linux:
-  [x86-64](https://github.com/danielparks/repoyear/releases/latest/download/repoyear-x86_64-unknown-linux-gnu.tar.gz),
-  [ARM](https://github.com/danielparks/repoyear/releases/latest/download/repoyear-aarch64-unknown-linux-musl.tar.gz)
-- macOS:
-  [Intel](https://github.com/danielparks/repoyear/releases/latest/download/repoyear-x86_64-apple-darwin.tar.gz),
-  [Apple silicon](https://github.com/danielparks/repoyear/releases/latest/download/repoyear-aarch64-apple-darwin.tar.gz)
-- [Windows on x86-64](https://github.com/danielparks/repoyear/releases/latest/download/repoyear-x86_64-pc-windows-msvc.zip)
-
-## Rust Crate
-
-[![docs.rs](https://img.shields.io/docsrs/repoyear-backend)][docs.rs]
-[![Crates.io](https://img.shields.io/crates/v/repoyear-backend)][crates.io]
-![Rust version 1.85+](https://img.shields.io/badge/Rust%20version-1.85%2B-success)
+Or build the bundle yourself with `pnpm --filter repoyear-backend build`, which
+creates `backend/dist/repoyear-backend.mjs`.
 
 ## Development status
 
@@ -43,8 +42,8 @@ This is in active development. I am open to [suggestions][issues].
 Unless otherwise noted, this project is dual-licensed under the Apache 2 and MIT
 licenses. You may choose to use either.
 
-- [Apache License, Version 2.0](LICENSE-APACHE)
-- [MIT license](LICENSE-MIT)
+- [Apache License, Version 2.0](../LICENSE-APACHE)
+- [MIT license](../LICENSE-MIT)
 
 ### Contributions
 
@@ -52,8 +51,7 @@ Unless you explicitly state otherwise, any contribution you submit as defined in
 the Apache 2.0 license shall be dual licensed as above, without any additional
 terms or conditions.
 
-[docs.rs]: https://docs.rs/repoyear-backend/latest/repoyear_backend/
-[crates.io]: https://crates.io/crates/repoyear-backend
-[binstall]: https://github.com/cargo-bins/cargo-binstall
+[Node]: https://nodejs.org/
+[pnpm]: https://pnpm.io/
 [releases]: https://github.com/danielparks/repoyear/releases
 [issues]: https://github.com/danielparks/repoyear/issues

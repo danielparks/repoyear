@@ -1,9 +1,9 @@
-import { assertEquals, assertExists, assertStrictEquals } from "@std/assert";
+import { assert, expect, test } from "vitest";
 
 import * as gql from "../github/gql.ts";
 import { Calendar, Day, Repository } from "./index.ts";
 
-Deno.test("Calendar should return repository URLs", () => {
+test("Calendar should return repository URLs", () => {
   const calendar = new Calendar("testuser");
   calendar.repositories.set(
     "https://github.com/test/repo1",
@@ -16,13 +16,13 @@ Deno.test("Calendar should return repository URLs", () => {
 
   const urls = [...calendar.repoUrls()];
   urls.sort();
-  assertEquals(urls, [
+  expect(urls).toStrictEqual([
     "https://github.com/test/repo1",
     "https://github.com/test/repo2",
   ]);
 });
 
-Deno.test("Calendar should calculate max contributions", () => {
+test("Calendar should calculate max contributions", () => {
   const days = [
     new Day(new Date(2025, 0, 1), 5),
     new Day(new Date(2025, 0, 2), 10),
@@ -30,10 +30,10 @@ Deno.test("Calendar should calculate max contributions", () => {
   ];
   const calendar = new Calendar("testuser", days);
   calendar.updateRepoCounts();
-  assertEquals(calendar.maxContributions(), 10);
+  expect(calendar.maxContributions()).toStrictEqual(10);
 });
 
-Deno.test("Calendar.updateRepoCounts() should clear stale unknown repo", () => {
+test("Calendar.updateRepoCounts() should clear stale unknown repo", () => {
   const date = new Date(2025, 0, 1);
   // Simulates progressive loading: summary arrives first (all contributions
   // appear unknown), then specific events arrive that account for everything.
@@ -49,11 +49,11 @@ Deno.test("Calendar.updateRepoCounts() should clear stale unknown repo", () => {
   calendar.updateRepoCounts();
 
   const day = calendar.day(date);
-  assertEquals(day?.unknownCount(), 0);
-  assertEquals(day?.repositories.has("unknown"), false);
+  expect(day?.unknownCount()).toStrictEqual(0);
+  expect(day?.repositories.has("unknown")).toStrictEqual(false);
 });
 
-Deno.test("Calendar should sort repos by contribution count", () => {
+test("Calendar should sort repos by contribution count", () => {
   const date = new Date(2025, 0, 1);
   const calendar = new Calendar("testuser", [new Day(date)]);
   calendar.repoDay(date, "repo1")!.setCommits(5);
@@ -64,10 +64,10 @@ Deno.test("Calendar should sort repos by contribution count", () => {
   const sorted = calendar
     .mostUsedRepos()
     .map((repo) => `${repo.url} ${repo.contributions}`);
-  assertEquals(sorted, ["repo2 10", "repo1 5", "repo3 3"]);
+  expect(sorted).toStrictEqual(["repo2 10", "repo1 5", "repo3 3"]);
 });
 
-Deno.test("Calendar should assign distinct hues to repos by usage", () => {
+test("Calendar should assign distinct hues to repos by usage", () => {
   const date = new Date(2025, 0, 1);
   const calendar = new Calendar("testuser", [new Day(date)]);
 
@@ -86,12 +86,12 @@ Deno.test("Calendar should assign distinct hues to repos by usage", () => {
   calendar.updateRepoCounts();
   calendar.updateRepoColors();
 
-  assertEquals(repo1.hue, 285);
-  assertEquals(repo2.hue, 340);
-  assertEquals(repo3.hue, 35);
+  expect(repo1.hue).toStrictEqual(285);
+  expect(repo2.hue).toStrictEqual(340);
+  expect(repo3.hue).toStrictEqual(35);
 });
 
-Deno.test("Calendar should wrap hues around 360 degrees", () => {
+test("Calendar should wrap hues around 360 degrees", () => {
   const calendar = new Calendar("testuser");
 
   for (let i = 0; i < 10; i++) {
@@ -103,10 +103,10 @@ Deno.test("Calendar should wrap hues around 360 degrees", () => {
   calendar.updateRepoColors();
 
   const repos = calendar.mostUsedRepos();
-  assertEquals(repos[7].hue, (285 + 55 * 7) % 360);
+  expect(repos[7].hue).toStrictEqual((285 + 55 * 7) % 360);
 });
 
-Deno.test("Calendar should deduplicate repositories", () => {
+test("Calendar should deduplicate repositories", () => {
   const calendar = new Calendar("testuser");
   const repoData = {
     url: "https://github.com/test/repo",
@@ -117,8 +117,8 @@ Deno.test("Calendar should deduplicate repositories", () => {
   const repo1 = calendar.internRepository(repoData);
   const repo2 = calendar.internRepository(repoData);
 
-  assertStrictEquals(repo1, repo2);
-  assertEquals(calendar.repositories.size, 1);
+  expect(repo1).toBe(repo2);
+  expect(calendar.repositories.size).toStrictEqual(1);
 });
 
 /**
@@ -130,17 +130,18 @@ function assertWeek(week: Day[], startDate: Date, msg = "") {
     prefix = `${msg}: `;
   }
 
-  assertEquals(week.length, 7, `${prefix}week has 7 days`);
+  expect(week.length, `${prefix}week has 7 days`).toStrictEqual(7);
 
   const date = new Date(week[0].date);
-  assertEquals(date, startDate, `${prefix}week starts ${startDate.toString()}`);
-  assertEquals(date.getDay(), 0, `${prefix}week starts on Sunday`);
+  expect(date, `${prefix}week starts ${startDate.toString()}`).toStrictEqual(
+    startDate,
+  );
+  expect(date.getDay(), `${prefix}week starts on Sunday`).toStrictEqual(0);
   week.forEach((day, i) => {
-    assertEquals(
+    expect(
       day.date,
-      date,
       `${prefix}day ${i} must equal day ${i - 1} + 1`,
-    );
+    ).toStrictEqual(date);
     date.setDate(date.getDate() + 1);
   });
 }
@@ -154,7 +155,7 @@ function assertWeeks(weeks: Day[][], count: number, startDate: Date, msg = "") {
     prefix = `${msg}: `;
   }
 
-  assertEquals(weeks.length, count, `${prefix}has ${count} weeks`);
+  expect(weeks.length, `${prefix}has ${count} weeks`).toStrictEqual(count);
   if (count == 0) {
     return;
   }
@@ -188,20 +189,19 @@ function assertWeeksContributions(
   }
 
   assertWeeks(weeks, contributions.length, startDate, msg);
-  assertEquals(
+  expect(
     weeksToContributions(weeks),
-    contributions,
     `${prefix}expected contributions`,
-  );
+  ).toStrictEqual(contributions);
 }
 
-Deno.test("Calendar.weeks() should returns 7 day weeks", () => {
+test("Calendar.weeks() should returns 7 day weeks", () => {
   const days = [
     new Day(new Date(2025, 0, 1), 5),
     new Day(new Date(2025, 0, 2), 3),
     new Day(new Date(2025, 0, 3), 2),
   ];
-  assertEquals(days[0].date.getDay(), 3);
+  expect(days[0].date.getDay()).toStrictEqual(3);
 
   const calendar = new Calendar("testuser", days);
   assertWeeksContributions([...calendar.weeks()], new Date(2024, 11, 29), [
@@ -209,11 +209,11 @@ Deno.test("Calendar.weeks() should returns 7 day weeks", () => {
   ]);
 });
 
-Deno.test("Calendar.weeks() returns [] when calendar is empty", () => {
-  assertEquals([...new Calendar("testuser").weeks()], []);
+test("Calendar.weeks() returns [] when calendar is empty", () => {
+  expect([...new Calendar("testuser").weeks()]).toStrictEqual([]);
 });
 
-Deno.test("Calendar.day() should return existing day when in range", () => {
+test("Calendar.day() should return existing day when in range", () => {
   const days = [
     new Day(new Date(2025, 0, 1), 5),
     new Day(new Date(2025, 0, 2), 3),
@@ -222,26 +222,27 @@ Deno.test("Calendar.day() should return existing day when in range", () => {
   const calendar = new Calendar("testuser", days);
 
   const day = calendar.day(new Date(2025, 0, 2));
-  assertStrictEquals(day, days[1]);
-  assertEquals(day.contributionCount, 3);
+  assert(day !== undefined);
+  expect(day).toBe(days[1]);
+  expect(day.contributionCount).toStrictEqual(3);
 });
 
-Deno.test("Calendar.day() should return undefined when out of range", () => {
+test("Calendar.day() should return undefined when out of range", () => {
   const calendar = new Calendar("testuser", [new Day(new Date(2025, 0, 1), 5)]);
-  assertStrictEquals(calendar.day(new Date(2025, 1, 1)), undefined);
+  expect(calendar.day(new Date(2025, 1, 1))).toBe(undefined);
 });
 
-Deno.test("Calendar.day() returns undefined when calendar is empty", () => {
+test("Calendar.day() returns undefined when calendar is empty", () => {
   const calendar = new Calendar("testuser");
-  assertStrictEquals(calendar.day(new Date(2025, 0, 1)), undefined);
+  expect(calendar.day(new Date(2025, 0, 1))).toBe(undefined);
 });
 
-Deno.test("Calendar.day() should handle earlier day in the initial week", () => {
+test("Calendar.day() should handle earlier day in the initial week", () => {
   const calendar = new Calendar("testuser", [
     new Day(new Date(2025, 0, 1), 10),
   ]);
   const day = calendar.day(new Date(2024, 11, 30));
-  assertExists(day);
+  assert.exists(day);
   day!.contributionCount = 3;
 
   assertWeeksContributions([...calendar.weeks()], new Date(2024, 11, 29), [
@@ -249,12 +250,12 @@ Deno.test("Calendar.day() should handle earlier day in the initial week", () => 
   ]);
 });
 
-Deno.test("Calendar.day() should handle later day in the initial week", () => {
+test("Calendar.day() should handle later day in the initial week", () => {
   const calendar = new Calendar("testuser", [
     new Day(new Date(2025, 0, 1), 10),
   ]);
   const day = calendar.day(new Date(2025, 0, 3));
-  assertExists(day);
+  assert.exists(day);
   day!.contributionCount = 3;
 
   assertWeeksContributions([...calendar.weeks()], new Date(2024, 11, 29), [
@@ -262,7 +263,7 @@ Deno.test("Calendar.day() should handle later day in the initial week", () => {
   ]);
 });
 
-Deno.test("new Calendar() can accept out-of-order days", () => {
+test("new Calendar() can accept out-of-order days", () => {
   const calendar = new Calendar("testuser", [
     new Day(new Date(2025, 0, 3), 12),
     new Day(new Date(2025, 0, 1), 10),
