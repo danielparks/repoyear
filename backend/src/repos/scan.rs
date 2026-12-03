@@ -39,6 +39,7 @@ pub fn scan_repo(repo: &Repository) -> anyhow::Result<Vec<i64>> {
 
     for remote_name in repo.remotes()?.into_iter().flatten().flatten() {
         let remote = repo.find_remote(remote_name)?;
+        // Silently skip if we can’t get the URL. Probably not a GitHub remote.
         if let Ok(url) = remote.url()
             && (url.starts_with("git@github.com:")
                 || url.starts_with("https://github.com/"))
@@ -46,7 +47,6 @@ pub fn scan_repo(repo: &Repository) -> anyhow::Result<Vec<i64>> {
             // GitHub remote. Skip; GitHub is likely the canonical repository.
             return Ok(Vec::new());
         }
-        // FIXME warn about non UTF-8?
     }
 
     revwalk
