@@ -18,33 +18,15 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # To create release
-    steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
-      - uses: taiki-e/create-gh-release-action@045e5c0ed9c50cc1f96de7e891a09ad3daea245f # v1.12.0
-        with:
-          changelog: backend/CHANGELOG.md
-          title: Release $version
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-  upload-assets:
-    name: Bundles
-    if: github.repository_owner == 'danielparks'
-    needs:
-      - create-release
     timeout-minutes: 30
-    permissions:
-      contents: write # To update release
-    # The bundles are self-contained JavaScript files that only need Node, so
-    # there is nothing to build per platform.
-    runs-on: ubuntu-latest
     steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 26
-
-      - run: pnpm install --frozen-lockfile
+          persist-credentials: false
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          require-lockfile: true
 
       - name: Build
         env:
@@ -52,6 +34,12 @@ jobs:
         run: |
           pnpm build:scripts
           pnpm --filter repoyear-backend build
+
+      - uses: taiki-e/create-gh-release-action@045e5c0ed9c50cc1f96de7e891a09ad3daea245f # v1.12.0
+        with:
+          changelog: CHANGELOG.md
+          title: Release $version
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload
         env:
