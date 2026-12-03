@@ -55,8 +55,8 @@ to `http://frontend/api/health` should be proxied to
 ### Static mode
 
 Static mode doesn’t use a backend server, but the data file does need to be
-updated periodically. `scripts/generate-static.ts` takes care of that (run it with
-`node scripts/generate-static.ts`, or build a self-contained copy with
+updated periodically. `scripts/generate-static.ts` takes care of that (run it
+with `node scripts/generate-static.ts`, or build a self-contained copy with
 `pnpm build:scripts`):
 
 - `--token-file PATH`: A file containing only a [GitHub personal access token]
