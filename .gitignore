@@ -2,9 +2,6 @@
 
 .github-token
 
-# backend/ release builds (see backend/release.sh, .github/workflows/release.yaml)
-/backend/build.env
-
 # Logs
 /logs
 *.log

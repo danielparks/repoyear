@@ -107,13 +107,13 @@ awk-in-place package.json '
   { print }'
 
 echo 'Running quality checks (tsc/test/lint/fmt).'
-(
-  cd ..
-  pnpm typecheck
-  pnpm test:backend
-  pnpm lint
-  pnpm fmt:check
-)
+
+pnpm typecheck
+pnpm test:backend
+pnpm lint
+pnpm fmt:check
+
+check-changes
 
 awk-in-place CHANGELOG.md '
   /^## / && !done {
