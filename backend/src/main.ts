@@ -7,31 +7,11 @@ import { readFile } from "node:fs/promises";
 
 import { Command, Option } from "commander";
 
-import { createLogger, Level, type Logger } from "./logging.ts";
-import { type Config, configRepoIter, parseConfig } from "./repos/config.ts";
-import { scanRepo, scanRepoPath } from "./repos/scan.ts";
+import { createLogger, Level } from "./logging.ts";
+import { type Config, scanConfig, parseConfig } from "./repos/config.ts";
+import { scanRepoPath } from "./repos/scan.ts";
 import { serve } from "./server.ts";
 import { getVersion } from "./version.ts";
-
-/** Run one `scan`/`scan-repo`-style pass over a config, as JSON to stdout. */
-async function scanConfigToStdout(
-  config: Config,
-  logger: Logger,
-): Promise<void> {
-  const result: Record<string, number[]> = {};
-  for await (const item of configRepoIter(config)) {
-    if ("error" in item) {
-      logger.warn(item.error.message);
-      continue;
-    }
-    try {
-      result[item.name] = await scanRepo(item.path);
-    } catch (error) {
-      logger.warn(String(error));
-    }
-  }
-  console.log(JSON.stringify(result));
-}
 
 async function main(): Promise<void> {
   const logger = createLogger(Level.Info);
@@ -82,9 +62,10 @@ async function main(): Promise<void> {
     .command("scan")
     .argument("<config>")
     .action(async (config: string) => {
-      await scanConfigToStdout(
-        parseConfig(await readFile(config, "utf8")),
-        logger,
+      console.log(
+        JSON.stringify(
+          await scanConfig(parseConfig(await readFile(config, "utf8")), logger),
+        ),
       );
     });
 

@@ -10,7 +10,8 @@ import {
   printParseErrorCode,
 } from "jsonc-parser";
 
-import { resolveGitDir } from "./scan.ts";
+import { type Logger } from "../logging.ts";
+import { scanRepo, resolveGitDir } from "./scan.ts";
 
 /** Configuration for a repo search tree. */
 export interface TreeConfig {
@@ -71,6 +72,29 @@ export function parseConfig(input: string): Config {
       return { root, replaceRoot };
     }),
   };
+}
+
+/** Scan results by path. */
+export type ConfigScanResult = Record<string, number[]>;
+
+/** Get contributions for all locally-configured repositories. */
+export async function scanConfig(
+  config: Config,
+  logger: Logger,
+): Promise<ConfigScanResult> {
+  const result: ConfigScanResult = {};
+  for await (const item of configRepoIter(config)) {
+    if ("error" in item) {
+      logger.warn(item.error.message);
+      continue;
+    }
+    try {
+      result[item.name] = await scanRepo(item.path);
+    } catch (error) {
+      logger.warn(String(error));
+    }
+  }
+  return result;
 }
 
 /** A repository found while searching a directory tree. */
