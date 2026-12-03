@@ -113,7 +113,7 @@ pub fn get_default_branch(repo: &Repository) -> anyhow::Result<Oid> {
 /// # Errors
 ///
 /// Returns an error if there was a problem with the repository. Returns
-/// `Ok(None)` if the remote HEAD could not be found.
+/// `Ok(None)` if a normal remote HEAD could not be found.
 fn remote_head_to_local_branch(
     repo: &Repository,
     origin: &str,
@@ -129,9 +129,9 @@ fn remote_head_to_local_branch(
                     return Ok(Some(branch.to_owned()));
                 }
             }
-            // FIXME? log failure?
-            // else: try next thing, though it’s weird this isn’t symbolic.
-            // FIXME log?
+            // It might not be a reference into `refs/remotes/`, which is weird
+            // but isn’t an error. (A tool could have written the ref directly,
+            // or someone could have pointed it at `refs/heads/...` by hand.)
             Ok(None)
         }
         Err(error) if error.code() == ErrorCode::NotFound => Ok(None),
@@ -272,6 +272,84 @@ mod tests {
         repo.git(["branch", "-m", "main", "custom"]);
 
         assert!(let Ok([_]) = scan_repo_path(repo.path()).as_deref());
+    }
+
+    #[test]
+    fn remote_head_symbolic_to_remote_branch() {
+        let home = Home::init(testdir!());
+        let repo = home.git_init("repo");
+        repo.make_commit(0);
+        repo.git([
+            "symbolic-ref",
+            "refs/remotes/origin/HEAD",
+            "refs/remotes/origin/feature/x",
+        ]);
+
+        let git_repo = Repository::open(repo.path()).unwrap();
+        // Branch names may contain slashes.
+        assert!(
+            remote_head_to_local_branch(&git_repo, "origin").unwrap()
+                == Some("feature/x".to_owned())
+        );
+    }
+
+    #[test]
+    fn remote_head_missing() {
+        let home = Home::init(testdir!());
+        let repo = home.git_init("repo");
+        repo.make_commit(0);
+
+        let git_repo = Repository::open(repo.path()).unwrap();
+        assert!(let Ok(None) = remote_head_to_local_branch(&git_repo, "origin"));
+    }
+
+    #[test]
+    fn remote_head_non_symbolic() {
+        // Happens when something writes the ref directly, e.g.
+        // `git fetch origin +HEAD:refs/remotes/origin/HEAD` or a non-git
+        // client that doesn't create symrefs.
+        let home = Home::init(testdir!());
+        let repo = home.git_init("repo");
+        repo.make_commit(0);
+        repo.git(["update-ref", "refs/remotes/origin/HEAD", "main"]);
+
+        let git_repo = Repository::open(repo.path()).unwrap();
+        assert!(let Ok(None) = remote_head_to_local_branch(&git_repo, "origin"));
+        // Default branch detection still works via the later fallbacks.
+        assert!(let Ok([_]) = scan_repo_path(repo.path()).as_deref());
+    }
+
+    #[test]
+    fn remote_head_symbolic_to_local_branch() {
+        // Someone ran `git symbolic-ref refs/remotes/origin/HEAD
+        // refs/heads/main`.
+        let home = Home::init(testdir!());
+        let repo = home.git_init("repo");
+        repo.make_commit(0);
+        repo.git([
+            "symbolic-ref",
+            "refs/remotes/origin/HEAD",
+            "refs/heads/main",
+        ]);
+
+        let git_repo = Repository::open(repo.path()).unwrap();
+        assert!(let Ok(None) = remote_head_to_local_branch(&git_repo, "origin"));
+        assert!(let Ok([_]) = scan_repo_path(repo.path()).as_deref());
+    }
+
+    #[test]
+    fn remote_head_symbolic_without_branch_component() {
+        let home = Home::init(testdir!());
+        let repo = home.git_init("repo");
+        repo.make_commit(0);
+        repo.git([
+            "symbolic-ref",
+            "refs/remotes/origin/HEAD",
+            "refs/remotes/origin",
+        ]);
+
+        let git_repo = Repository::open(repo.path()).unwrap();
+        assert!(let Ok(None) = remote_head_to_local_branch(&git_repo, "origin"));
     }
 
     #[test]
