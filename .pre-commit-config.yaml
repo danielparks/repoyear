@@ -1,6 +1,5 @@
 exclude: |
   (?x)(
-    ^target/|
     ^src/github/gql[.]ts$|
     ^src/github/schema[.]graphql$
   )
@@ -32,6 +31,8 @@ repos:
         priority: 0
       - id: check-yaml
         priority: 0
+        # Doesn't support multiple YAML documents in one file.
+        exclude: pnpm-lock.yaml
       - id: detect-private-key
         priority: 0
       - id: mixed-line-ending
