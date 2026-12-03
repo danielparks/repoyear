@@ -1,13 +1,13 @@
 # repoyear-backend
 
-The RepoYear backend: scans local git repositories for contribution history not
+The RepoYear backend scans local git repositories for contribution history not
 visible to GitHub, and proxies GitHub OAuth token exchange for the frontend.
-Written in TypeScript, runs on [Node][node].
+Written in TypeScript; runs on [Node].
 
 ## Installation
 
-The backend is a single self-contained JavaScript file. It only needs
-[Node][node] 26 or later.
+The backend is a single self-contained JavaScript file. It only needs [Node] 26
+or later.
 
 ### Bundle
 
@@ -23,7 +23,7 @@ directly.)
 
 ### Source
 
-With [Node][node] 26 and [pnpm][pnpm] installed, from the repository root:
+With [Node] 26 and [pnpm] installed, from the repository root:
 
 ```sh
 pnpm install
@@ -51,7 +51,7 @@ Unless you explicitly state otherwise, any contribution you submit as defined in
 the Apache 2.0 license shall be dual licensed as above, without any additional
 terms or conditions.
 
-[node]: https://nodejs.org/
+[Node]: https://nodejs.org/
 [pnpm]: https://pnpm.io/
 [releases]: https://github.com/danielparks/repoyear/releases
 [issues]: https://github.com/danielparks/repoyear/issues
