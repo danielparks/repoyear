@@ -156,7 +156,15 @@ async function* walk(
   }
 
   if (gitDir !== null) {
-    yield { name: getName(tree.root, tree.replaceRoot, dir), path: gitDir };
+    let name: string;
+    try {
+      name = getName(tree.root, tree.replaceRoot, dir);
+    } catch (error) {
+      yield { error: asError(error) };
+      return;
+    }
+
+    yield { name, path: gitDir };
     return; // Don't descend into a found repo.
   }
 
