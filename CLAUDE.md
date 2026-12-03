@@ -13,10 +13,9 @@ It has three parts:
 3. The API contract in `shared/` (workspace package `repoyear-api`): Zod schemas
    and route paths imported by both of the above.
 
-Both run on Node 26 and are managed with `pnpm` (see `packageManager` in
-`package.json`). Node runs the TypeScript directly (type stripping), so source
-must use only erasable syntax: no `enum`, no constructor parameter properties.
-`tsc` enforces this with `erasableSyntaxOnly`.
+Both run on Node 26 and are managed with `pnpm`. Node uses type stripping to run
+the TypeScript directly, so source must use only erasable syntax: no `enum`, no
+constructor parameter properties. `tsc` enforces this with `erasableSyntaxOnly`.
 
 ## Codebase structure
 
@@ -66,8 +65,6 @@ retype them, and don't use `z.strictObject` on responses.
 
 Use `pnpm add package` (with `-D` for a development dependency; add `-w` or
 `--filter repoyear-backend` to pick the package).
-
-As much configuration as possible should be put in `package.json`.
 
 The static data scripts in `scripts/` and the backend are bundled into
 self-contained `.mjs` files (`pnpm build:scripts`, `pnpm --filter
