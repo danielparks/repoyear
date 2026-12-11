@@ -1,5 +1,7 @@
 import { defineConfig } from "tsdown";
 
+const VERSION = process.env.REPOYEAR_VERSION;
+
 // Bundle everything (dependencies included) into one self-contained file, so
 // deploying it only requires Node.
 export default defineConfig({
@@ -12,13 +14,8 @@ export default defineConfig({
   // Some dependencies (e.g. jsonc-parser) have a UMD `main` that can't be
   // bundled; prefer their ESM build.
   inputOptions: { resolve: { mainFields: ["module", "main"] } },
-  // Bake in the release version, if given. This replaces the runtime lookup in
-  // `getVersion()`.
-  define: process.env.REPOYEAR_VERSION
-    ? {
-        "process.env.REPOYEAR_VERSION": JSON.stringify(
-          process.env.REPOYEAR_VERSION,
-        ),
-      }
+  // Bake in the release version for `getVersion()`, if given.
+  define: VERSION
+    ? { "process.env.REPOYEAR_VERSION": JSON.stringify(VERSION) }
     : {},
 });

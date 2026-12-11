@@ -21,13 +21,13 @@ function errorBody(message: string): ErrorResponse {
 export function createApp(state: AppState): Hono {
   const app = new Hono();
 
-  // Annotating each body with its shared type is what makes the server check
-  // against the contract.
   // A liveness probe for deployment and monitoring. Not part of the
   // frontend's contract, so it isn't in `repoyear-api`.
   app.get("/api/health", (c) => c.text("ok"));
 
   app.get(paths.version, (c) =>
+    // Annotating each body with its shared type is what makes the server check
+    // against the contract.
     c.json({ version: state.version } satisfies VersionResponse),
   );
 

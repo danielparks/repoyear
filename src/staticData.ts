@@ -24,7 +24,5 @@ export interface StaticDataFile {
 export async function getQueryHash(): Promise<string> {
   const data = new TextEncoder().encode(CONTRIBUTIONS_QUERY_TEMPLATE);
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
-  return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join(
-    "",
-  );
+  return Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("");
 }

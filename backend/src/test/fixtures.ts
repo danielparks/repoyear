@@ -1,41 +1,10 @@
 // Test helpers for building real git repos on disk.
 
-import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { promisify } from "node:util";
 
-const execFileAsync = promisify(execFile);
-
-/** Run `git` in `cwd`, isolated from the real user/system git config. */
-export async function runGit(
-  home: string,
-  cwd: string,
-  args: string[],
-): Promise<{ success: boolean; stdout: string; stderr: string }> {
-  try {
-    const { stdout, stderr } = await execFileAsync("git", args, {
-      cwd,
-      env: {
-        ...process.env,
-        HOME: home,
-        GIT_CONFIG_GLOBAL: join(home, ".gitconfig"),
-        GIT_CONFIG_SYSTEM: "/dev/null",
-      },
-      encoding: "utf8",
-    });
-    return { success: true, stdout, stderr };
-  } catch (error) {
-    const { code, stdout, stderr } = error as {
-      code: unknown;
-      stdout: string;
-      stderr: string;
-    };
-    if (typeof code !== "number") throw error;
-    return { success: false, stdout, stderr };
-  }
-}
+import { run } from "../run.ts";
 
 /**
  * The home directory for `git` operations in a test.
@@ -68,9 +37,22 @@ export class Home {
     return home;
   }
 
-  /** Run `git` in `cwd` (relative to this home) and throw on failure. */
+  /**
+   * Run `git` in `cwd` (relative to this home) and throw on failure.
+   *
+   * This isolates `git` from existing git configuration.
+   */
   async git(cwd: string, args: string[]): Promise<string> {
-    const result = await runGit(this.path, cwd, args);
+    const result = await run(["git", ...args], {
+      cwd,
+      env: {
+        ...process.env,
+        HOME: this.path,
+        GIT_CONFIG_GLOBAL: join(this.path, ".gitconfig"),
+        GIT_CONFIG_SYSTEM: "/dev/null",
+      },
+    });
+
     if (!result.success) {
       throw new Error(
         `\`git ${args.join(

@@ -28,7 +28,8 @@ export type GithubError = GraphqlResponseError<GraphQlQueryResponseData>;
  * FIXME: Does mostRecentCollectionWithActivity catch recent changes (e.g.
  *        deleting a repo) that affect the past?
  */
-export const CONTRIBUTIONS_QUERY_TEMPLATE = `query ( $wantSummary:Boolean!, $from:DateTime, $to:DateTime, {{PARAMETERS}} ) {
+export const CONTRIBUTIONS_QUERY_TEMPLATE = `
+query ( $wantSummary:Boolean!, $from:DateTime, $to:DateTime, {{PARAMETERS}} ) {
   user: {{ROOT_FIELD}} {
     login
     name

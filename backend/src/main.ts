@@ -49,11 +49,7 @@ async function main(): Promise<void> {
         githubClientSecret: string;
         scanConfig: Config | undefined;
       }) => {
-        const server = serve(bind, {
-          ...options,
-          version,
-          logger,
-        });
+        const server = serve(bind, { ...options, version, logger });
         await once(server, "close");
       },
     );

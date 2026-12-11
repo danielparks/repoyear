@@ -13,7 +13,7 @@ It has three parts:
 3. The API contract in `shared/` (workspace package `repoyear-api`): Zod schemas
    and route paths imported by both of the above.
 
-Both run on Node 26 and are managed with `pnpm`. Node uses type stripping to run
+All run on Node 26 and are managed with `pnpm`. Node uses type stripping to run
 the TypeScript directly, so source must use only erasable syntax: no `enum`, no
 constructor parameter properties. `tsc` enforces this with `erasableSyntaxOnly`.
 
@@ -61,10 +61,7 @@ retype them, and don't use `z.strictObject` on responses.
 - Each day can have contributions to multiple repositories, visualized with
   multiple colors per grid cell
 
-## Dependencies and scripts
-
-Use `pnpm add package` (with `-D` for a development dependency; add `-w` or
-`--filter repoyear-backend` to pick the package).
+## Scripts
 
 The static data scripts in `scripts/` and the backend are bundled into
 self-contained `.mjs` files (`pnpm build:scripts`, `pnpm --filter

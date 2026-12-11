@@ -1,15 +1,14 @@
 // Scan repos for contribution data.
 
-import { execFile } from "node:child_process";
 import { lstat, readFile, realpath, stat } from "node:fs/promises";
-import { isAbsolute, join } from "node:path";
-import { promisify } from "node:util";
+import { join, resolve } from "node:path";
 
-const execFileAsync = promisify(execFile);
+import { run, type RunResult } from "../run.ts";
 
 /**
- * Resolve `path` to the git directory it names, matching `git2`'s
- * `Repository::open` semantics: it must be one of
+ * Resolve `path` to a git repository path.
+ *
+ * `path` must be one of:
  *
  *   - A working directory containing a `.git` directory (or gitlink file)
  *   - A `.git` directory itself
@@ -24,23 +23,26 @@ export async function resolveGitDir(path: string): Promise<string | null> {
   try {
     const dotGitStat = await lstat(dotGit);
     if (dotGitStat.isDirectory()) {
-      return (await isGitDirLayout(dotGit)) ? await realpath(dotGit) : null;
+      return await verifiedGitDir(dotGit);
     }
     if (dotGitStat.isFile()) {
       // Worktree/submodule gitlink file: `gitdir: <path>`.
       const content = await readFile(dotGit, "utf8");
       const match = content.match(/^gitdir:\s*(.+)$/m);
       if (!match) return null;
-      const target = match[1].trim();
-      const resolved = isAbsolute(target) ? target : join(path, target);
-      return (await isGitDirLayout(resolved)) ? await realpath(resolved) : null;
+      return await verifiedGitDir(resolve(path, match[1].trim()));
     }
     return null;
   } catch {
     // No `.git` entry; fall through to check whether `path` itself is a
     // git directory (a bare repo, or a `.git` directory passed directly).
   }
-  return (await isGitDirLayout(path)) ? await realpath(path) : null;
+  return await verifiedGitDir(path);
+}
+
+/** If `dir` is a git repository, returns `dir`, otherwise `null`. */
+async function verifiedGitDir(dir: string): Promise<string | null> {
+  return (await isGitDirLayout(dir)) ? await realpath(dir) : null;
 }
 
 async function isGitDirLayout(dir: string): Promise<boolean> {
@@ -56,43 +58,18 @@ async function isGitDirLayout(dir: string): Promise<boolean> {
   }
 }
 
-interface GitResult {
-  success: boolean;
-  stdout: string;
-  stderr: string;
-}
-
 /**
  * Run `git --git-dir=<gitDir> ...args`, pinned to an exact git directory.
  *
- * A non-zero exit is reported as `success: false`; failing to run `git` at
- * all (e.g. it isn't installed) throws.
+ * A non-zero exit is reported as `success: false`. Failing to run `git` at all,
+ * e.g. if it doesn’t exist, throws.
  */
-async function runGit(gitDir: string, args: string[]): Promise<GitResult> {
-  try {
-    const { stdout, stderr } = await execFileAsync(
-      "git",
-      ["--git-dir", gitDir, ...args],
-      // `git log` output scales with history; the default 1 MiB cap would
-      // break on a large repository.
-      { encoding: "utf8", maxBuffer: Number.POSITIVE_INFINITY },
-    );
-    return { success: true, stdout, stderr };
-  } catch (error) {
-    if (isExitError(error)) {
-      return { success: false, stdout: error.stdout, stderr: error.stderr };
-    }
-    throw error;
-  }
-}
-
-/** Whether `error` is `execFile` reporting a non-zero exit status. */
-function isExitError(
-  error: unknown,
-): error is Error & { code: number; stdout: string; stderr: string } {
-  return (
-    error instanceof Error && "code" in error && typeof error.code === "number"
-  );
+async function runGit(gitDir: string, args: string[]): Promise<RunResult> {
+  return run(["git", "--git-dir", gitDir, ...args], {
+    // `git log` output scales with history; the default 1 MiB cap would
+    // break on a large repository.
+    maxBuffer: Number.POSITIVE_INFINITY,
+  });
 }
 
 /**
