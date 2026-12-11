@@ -109,7 +109,7 @@ awk-in-place package.json '
 echo 'Running quality checks (tsc/test/lint/fmt).'
 
 pnpm typecheck
-pnpm test:backend
+pnpm test:all
 pnpm lint
 pnpm fmt:check
 

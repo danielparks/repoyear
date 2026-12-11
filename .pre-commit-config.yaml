@@ -48,31 +48,31 @@ repos:
         priority: 0
   - repo: local
     hooks:
-      - id: oxfmt
-        name: oxfmt
+      - id: pnpm fmt:check
+        name: pnpm fmt:check
         description: Check formatting.
         entry: pnpm fmt:check
         pass_filenames: false
         language: system
         priority: 0
-      - id: oxlint
-        name: oxlint
+      - id: pnpm lint
+        name: pnpm lint
         description: Lint, including type-aware rules.
         entry: pnpm lint
         pass_filenames: false
         language: system
         priority: 0
-      - id: tsc
-        name: tsc
+      - id: pnpm typecheck
+        name: pnpm typecheck
         description: Type check all TypeScript source code files.
         entry: pnpm typecheck
         pass_filenames: false
         language: system
         priority: 0
-      - id: vitest
-        name: vitest
+      - id: pnpm test:all
+        name: pnpm test:all
         description: Run frontend and backend tests.
-        entry: sh -c 'pnpm test && pnpm test:backend'
+        entry: pnpm test:all
         pass_filenames: false
         language: system
         priority: 0

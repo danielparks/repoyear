@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:backend": "pnpm --filter repoyear-backend --filter repoyear-api test",
+    "test:all": "pnpm test && pnpm test:backend",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "typecheck": "tsc && pnpm --filter repoyear-backend --filter repoyear-api exec tsc",
