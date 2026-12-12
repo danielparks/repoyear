@@ -93,7 +93,7 @@ error shows both, so build them with the same one. Normally you’ll want a
 release tag like `v0.9.0`:
 
 ```sh
-APP_VERSION=v0.9.0 pnpm build
+REPOYEAR_VERSION=v0.9.0 pnpm build
 REPOYEAR_VERSION=v0.9.0 pnpm --filter repoyear-backend build
 ```
 

@@ -16,7 +16,7 @@ export default defineConfig({
       transformIndexHtml(html) {
         return html.replace(
           /@APP-VERSION@/g,
-          process.env["APP_VERSION"] ||
+          process.env["REPOYEAR_VERSION"] ||
             execSync("scripts/get-version.sh").toString().trim(),
         );
       },
