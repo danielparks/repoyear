@@ -1,5 +1,11 @@
 # Testing Guide
 
+To run all tests:
+
+```sh
+pnpm test:all
+```
+
 ## Frontend and shared code
 
 ```sh
@@ -17,16 +23,6 @@ pnpm test:backend
 
 The backend’s tests are in `backend/src/**/*.test.ts`. Many of them build real
 git repositories in temporary directories, so `git` must be installed.
-
-## Smoke Test
-
-```sh
-pnpm test src/App.test.tsx
-```
-
-[`src/App.test.tsx`] runs offline using [Vitest’s built-in mocking] with
-[fixture data] from GitHub. Its primary purpose is to verify that query data is
-processed and displayed without errors.
 
 ### Updating fixture data
 

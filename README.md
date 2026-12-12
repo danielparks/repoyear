@@ -60,9 +60,8 @@ directory trees to search, and pass it with `--scan-config PATH` or
 }
 ```
 
-Run the tests with `pnpm test` and `pnpm test:backend` (see
-[docs/TESTING.md]), and check formatting, linting, and types with
-`pnpm fmt && pnpm lint && pnpm typecheck`.
+Run the tests with `pnpm test:all` (see [docs/TESTING.md]), and check
+formatting, linting, and types with `pnpm fmt && pnpm lint && pnpm typecheck`.
 
 ### Production
 
