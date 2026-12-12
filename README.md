@@ -81,8 +81,10 @@ GITHUB_CLIENT_ID=… GITHUB_CLIENT_SECRET=… \
   node repoyear-backend.mjs serve --bind 127.0.0.1:3000
 ```
 
-Run `node repoyear-backend.mjs --help` for all options. See
-[`backend/README.md`](backend/README.md) for more.
+(Using `node --env-file=.env ...` is also a good option to set environment
+variables from a file.)
+
+Run `node repoyear-backend.mjs --help` for all options.
 
 #### Version
 
@@ -95,12 +97,12 @@ APP_VERSION=v0.9.0 pnpm build
 REPOYEAR_VERSION=v0.9.0 pnpm --filter repoyear-backend build
 ```
 
-If you don’t set them, both builds fall back to `scripts/get-version.sh`
-(`git describe`), which needs a git checkout. That works for the frontend, and
-for a backend bundle run in place, but a backend bundle copied elsewhere reports
+If you don’t set them, both builds fall back to `scripts/get-version.sh` (`git
+describe`), which needs a git checkout. That works for the frontend, and for a
+backend bundle run in place, but a backend bundle copied elsewhere reports
 `unknown`. Set `REPOYEAR_VERSION` at build time, or in the environment when
-running the backend, to avoid that. Release bundles from the [releases page][releases]
-already have it set.
+running the backend, to avoid that. Release bundles from the [releases
+page][releases] already have it set.
 
 ## Configuration
 
@@ -158,13 +160,16 @@ node repoyear-backend.mjs scan repos.jsonc > dist/assets/local.json
 ```
 
 (From a source checkout, use `node backend/src/main.ts` in place of
-`node repoyear-backend.mjs`.) `scan-repo PATH…` does the same for specific
-repository paths without a configuration file. The output maps each repository
-name to its commit times in seconds since the epoch, e.g.
-`{"local:/my-repo": [1767225600, …]}`. Like `serve`, it skips repositories with
-a GitHub remote, since GitHub is assumed to be the canonical source for those
-(so don’t be surprised by an empty list for a clone of your own GitHub repo).
-Rerun it periodically, just like `generate-static.ts`.
+`node repoyear-backend.mjs`.)
+
+`scan-repo PATH…` does the same for specific repository paths without a
+configuration file. The output maps each repository name to its commit times in
+seconds since the epoch, e.g. `{"local:/my-repo": [1767225600, …]}`.
+
+Like `serve`, `scan` and `scan-repo` skip repositories with a GitHub remote,
+since GitHub is assumed to be the canonical source for those (so don’t be
+surprised by an empty list for a clone of your own GitHub repo). Rerun it
+periodically, just like `generate-static.ts`.
 
 The frontend takes two optional environment variables:
 
