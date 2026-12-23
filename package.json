@@ -18,7 +18,7 @@
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "backend": "pnpm --filter repoyear-backend start",
+    "backend": "node --env-file-if-exists=.env backend/src/main.ts",
     "generate:graphql": "graphql-codegen-esm --config src/github/codegen_config.ts",
     "generate:fixture": "node scripts/generate-fixture.ts",
     "generate:static": "node scripts/generate-static.ts"

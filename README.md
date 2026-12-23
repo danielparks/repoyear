@@ -21,8 +21,10 @@ GitHub. Another user’s contributions can be shown by passing `?user=username`.
 
 ## Building and running
 
-You need [Node] 26 or later and [pnpm]. The backend also needs `git` to scan
-local repositories. Install dependencies from the repository root:
+You need [pnpm]; it will install its own [Node] 26 runtime. For scanning local
+repositories, the backend needs `git`.
+
+To install dependencies from the repository root:
 
 ```sh
 pnpm install
@@ -38,8 +40,8 @@ callback URL is the frontend’s URL, e.g. `http://localhost:5173`. Copy
 frontend and backend in separate terminals:
 
 ```sh
-pnpm dev                                             # frontend on :5173
-node --env-file=.env backend/src/main.ts serve       # backend on :3000
+pnpm dev                 # frontend on :5173
+pnpm backend serve       # backend on :3000
 ```
 
 The dev server proxies `/api` to the backend’s default address
@@ -141,7 +143,7 @@ to `http://frontend/api/health` should be proxied to
 
 Static mode doesn’t use a backend server, but the data file does need to be
 updated periodically. `scripts/generate-static.ts` takes care of that (run it
-with `node scripts/generate-static.ts`, or build a self-contained copy with
+with `pnpm generate:static`, or build a self-contained copy with
 `pnpm build:scripts`):
 
 - `--token-file PATH`: A file containing only a [GitHub personal access token]
@@ -159,8 +161,7 @@ stderr, so redirect only stdout:
 node repoyear-backend.mjs scan repos.jsonc > dist/assets/local.json
 ```
 
-(From a source checkout, use `node backend/src/main.ts` in place of
-`node repoyear-backend.mjs`.)
+(From a source checkout, use `pnpm backend scan ...`.)
 
 `scan-repo PATH…` does the same for specific repository paths without a
 configuration file. The output maps each repository name to its commit times in
