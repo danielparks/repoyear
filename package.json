@@ -59,6 +59,18 @@
     "vite": "^8.3.6",
     "vitest": "^5.1.0"
   },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^12",
+      "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "^26",
+      "onFail": "download"
+    }
+  },
   "engines": {
     "node": ">=26"
   },
