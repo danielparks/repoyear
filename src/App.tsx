@@ -144,8 +144,6 @@ export default function App({
     }
   }, [query?.data?.complete]);
 
-  const { contributions, endDate } = query.data ?? { endDate: new Date() };
-
   useEffect(() => {
     if (localContributions === null) {
       client
@@ -168,7 +166,8 @@ export default function App({
   // Progressively transform contributions into `Calendar`.
   const calendar = useMemo(() => {
     const years = 1;
-    const gitHub = contributions || [];
+    const endDate = query.data?.endDate ?? new Date();
+    const gitHub = query.data?.contributions || [];
     const local: Record<string, number[]>[] = localContributions
       ? [localContributions]
       : [];
@@ -223,7 +222,7 @@ export default function App({
     prevContribRef.current = { gitHub, local, calendar };
 
     return calendar;
-  }, [query.data, contributions, localContributions]);
+  }, [query.data, localContributions]);
 
   let errorMessage = authError;
   if (query.error) {
