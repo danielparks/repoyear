@@ -72,7 +72,7 @@ export function useStaticCalendar(): UseStaticCalendarResult {
         local: localContributions ? [localContributions] : [],
         endDate: fetchedAt ? new Date(fetchedAt) : new Date(),
       }),
-    [contributions, localContributions],
+    [contributions, fetchedAt, localContributions],
   );
 
   return {
