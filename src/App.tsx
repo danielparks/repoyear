@@ -1,7 +1,7 @@
 import "./App.css";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import equal from "fast-deep-equal";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import * as client from "./api/client.ts";
 import { Footer } from "./components/Footer.tsx";
@@ -32,13 +32,14 @@ export default function App({
   githubClientId: string;
 }) {
   const queryClient = useQueryClient();
-  const { tokenData, clearTokenData, exchangeAccessToken, refreshAccessToken } =
-    useTokenManager(() => {
-      queryClient.clear();
-      clearQueryCache().catch((error: unknown) => {
-        console.error("Error clearing query cache:", error);
-      });
+  const onClearToken = useCallback(() => {
+    queryClient.clear();
+    clearQueryCache().catch((error: unknown) => {
+      console.error("Error clearing query cache:", error);
     });
+  }, [queryClient]);
+  const { tokenData, clearTokenData, exchangeAccessToken, refreshAccessToken } =
+    useTokenManager(onClearToken);
   const [authError, setAuthError] = useState<string | null>(initialAuthError);
   const [authCode, setAuthCode] = useState<string | null>(initialAuthCode);
   const [localContributions, setLocalContributions] = useState<Record<
@@ -72,7 +73,7 @@ export default function App({
           setAuthCode(null);
         });
     }
-  }, [authCode, tokenData]);
+  }, [authCode, tokenData, exchangeAccessToken]);
 
   const queryKey = ["contributions.3", CONTRIBUTIONS_QUERY_TEMPLATE, username];
   const query = useQuery({

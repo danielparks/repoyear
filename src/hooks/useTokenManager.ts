@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import type { OAuthTokenResponse } from "../api/client.ts";
 import * as client from "../api/client.ts";
@@ -17,25 +17,28 @@ export function useTokenManager(onClear?: () => void) {
     getStoredTokenData,
   );
 
-  function clearTokenData() {
+  const clearTokenData = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
     setTokenData(null);
     onClear?.();
-  }
+  }, [onClear]);
 
-  async function exchangeAccessToken(code: string) {
-    try {
-      const newData = toGitHubTokenData(await client.exchangeOAuthCode(code));
+  const exchangeAccessToken = useCallback(
+    async (code: string) => {
+      try {
+        const newData = toGitHubTokenData(await client.exchangeOAuthCode(code));
 
-      setTokenData(newData);
-      setStoredTokenData(newData);
-    } catch (error) {
-      clearTokenData();
-      throw error;
-    }
-  }
+        setTokenData(newData);
+        setStoredTokenData(newData);
+      } catch (error) {
+        clearTokenData();
+        throw error;
+      }
+    },
+    [clearTokenData],
+  );
 
-  async function refreshAccessToken() {
+  const refreshAccessToken = useCallback(async () => {
     if (!tokenData) {
       throw new Error("No token data");
     } else if (!tokenData.refreshToken) {
@@ -53,7 +56,7 @@ export function useTokenManager(onClear?: () => void) {
       clearTokenData();
       throw error;
     }
-  }
+  }, [tokenData, clearTokenData]);
 
   return { tokenData, clearTokenData, exchangeAccessToken, refreshAccessToken };
 }
