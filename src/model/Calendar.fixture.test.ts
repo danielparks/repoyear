@@ -28,11 +28,24 @@ function getLastDate(contributions: Contributions[]): Date {
   );
 }
 
-test("Calendar summary data should match specific data", () => {
-  const calendar = Calendar.fromContributions({
-    gitHub: extraWeekContributions,
-    endDate: getLastDate(extraWeekContributions),
+const DEFAULT_OPTIONS = {
+  years: 1,
+};
+
+function fromGitHub(
+  gitHub: Contributions[],
+  options: Partial<typeof DEFAULT_OPTIONS> = {},
+): Calendar {
+  return Calendar.fromContributions({
+    ...DEFAULT_OPTIONS,
+    ...options,
+    gitHub,
+    endDate: getLastDate(gitHub),
   });
+}
+
+test("Calendar summary data should match specific data", () => {
+  const calendar = fromGitHub(extraWeekContributions);
 
   for (const day of calendar.days) {
     const specific = day.knownContributionCount();
@@ -72,10 +85,7 @@ test("Calendar should not create days from specific events outside summary range
     `No commits before first summary day (${String(summaryStart)})`,
   );
 
-  const calendar = Calendar.fromContributions({
-    gitHub: extraWeekContributions,
-    endDate: getLastDate(extraWeekContributions),
-  });
+  const calendar = fromGitHub(extraWeekContributions);
   for (const day of calendar.days) {
     if (day.date < summaryStart) {
       expect(
@@ -96,11 +106,7 @@ test("Calendar should not create days from specific events outside summary range
 test("Calendar should span all years when loading multi-year data", () => {
   const expectedStart = getFirstDate(threeYearContributions);
   const expectedEnd = getLastDate(threeYearContributions);
-  const calendar = Calendar.fromContributions({
-    gitHub: threeYearContributions,
-    endDate: expectedEnd,
-    years: 3,
-  });
+  const calendar = fromGitHub(threeYearContributions, { years: 3 });
 
   const firstDate = calendar.days[0].date;
   const lastDate = calendar.days.at(-1)!.date;
@@ -128,12 +134,7 @@ test("Calendar should span all years when loading multi-year data", () => {
 // Days at year boundaries should have summary data from both adjacent year
 // queries — specifically the day before and after each boundary.
 test("Calendar should have summary data for year-boundary days", () => {
-  const expectedEnd = getLastDate(threeYearContributions);
-  const daysByDate = Calendar.fromContributions({
-    gitHub: threeYearContributions,
-    endDate: expectedEnd,
-    years: 3,
-  }).daysByDate();
+  const days = fromGitHub(threeYearContributions, { years: 3 }).daysByDate();
 
   // Year 1 starts 2025-04-06, year 2 ends 2025-04-05.
   // Year 2 starts 2024-04-07, year 3 ends 2024-04-06.
@@ -143,7 +144,7 @@ test("Calendar should have summary data for year-boundary days", () => {
     "2024-04-06",
     "2024-04-07",
   ]) {
-    const day = daysByDate.get(dateStr);
+    const day = days.get(dateStr);
     assert(day !== undefined, `Day ${dateStr} should exist in calendar`);
     assert(
       day!.contributionCount !== null,
@@ -155,16 +156,11 @@ test("Calendar should have summary data for year-boundary days", () => {
 // Loading the same year twice (simulating re-fetch) should not double the
 // contribution counts at year boundaries where summaries overlap.
 test("Calendar should not double-count contributions at year boundaries", () => {
-  const expectedEnd = getLastDate(threeYearContributions);
-  const daysByDate = Calendar.fromContributions({
-    gitHub: threeYearContributions,
-    endDate: expectedEnd,
-    years: 3,
-  }).daysByDate();
+  const days = fromGitHub(threeYearContributions, { years: 3 }).daysByDate();
 
   // 2025-04-05 appears in both year 1 and year 2 summaries. Its
   // filteredCount() should equal its contributionCount (no double-counting).
-  const boundaryDay = daysByDate.get("2025-04-05")!;
+  const boundaryDay = days.get("2025-04-05")!;
   assert(boundaryDay !== undefined, "boundary day should exist");
   assert(
     boundaryDay.contributionCount !== null,

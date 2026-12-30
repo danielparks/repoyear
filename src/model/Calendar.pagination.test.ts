@@ -15,6 +15,18 @@ import { Calendar, Day } from "./index.ts";
 const REPO_URL = "https://github.com/test/repo";
 const REPO = { url: REPO_URL, isFork: false, isPrivate: false };
 
+const DEFAULT_OPTIONS = {
+  endDate: new Date(2024, 11, 31),
+  years: 1,
+};
+
+function fromGitHub(
+  gitHub: Contributions[],
+  options: Partial<typeof DEFAULT_OPTIONS> = {},
+): Calendar {
+  return Calendar.fromContributions({ ...DEFAULT_OPTIONS, ...options, gitHub });
+}
+
 /** Build a commit contributions-by-repo entry for a set of date/count pairs. */
 function commitsEntry(dates: Array<[string, number]>) {
   return [
@@ -147,7 +159,7 @@ const assertUnknowns = makeDayCountAssert("unknowns", "unknownCount");
 // The second API page has no summary but carries additional commits for the
 // same year. Those commits should be linked to the repo, not shown as unknown.
 test("Calendar should link commits from paginated second chunk", () => {
-  const gitHub: Contributions[] = [
+  const days = fromGitHub([
     summaryChunk(
       [
         ["2024-06-01", 1],
@@ -157,13 +169,7 @@ test("Calendar should link commits from paginated second chunk", () => {
     ),
     // Second page: same year, no summary calendar.
     paginatedChunk({ commits: commitsEntry([["2024-06-15", 1]]) }),
-  ];
-
-  const days = Calendar.fromContributions({
-    gitHub,
-    endDate: new Date(2024, 11, 31),
-    years: 1,
-  }).daysByDate();
+  ]).daysByDate();
 
   // June 1 is covered by the first chunk — should always be linked.
   const june1 = days.get("2024-06-01")!;
@@ -186,7 +192,7 @@ test("Calendar should link commits from paginated second chunk", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 test("Calendar should link issues from paginated second chunk", () => {
-  const gitHub: Contributions[] = [
+  const days = fromGitHub([
     summaryChunk(
       [
         ["2024-06-01", 1],
@@ -195,13 +201,7 @@ test("Calendar should link issues from paginated second chunk", () => {
       { issues: issueNodes([["2024-06-01", 1]]) },
     ),
     paginatedChunk({ issues: issueNodes([["2024-06-15", 2]]) }),
-  ];
-
-  const days = Calendar.fromContributions({
-    gitHub,
-    endDate: new Date(2024, 11, 31),
-    years: 1,
-  }).daysByDate();
+  ]).daysByDate();
 
   const june15 = days.get("2024-06-15")!;
   assertContributionCount(june15, 1, "second chunk");
@@ -215,7 +215,7 @@ test("Calendar should link issues from paginated second chunk", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 test("Calendar should link PRs from paginated second chunk", () => {
-  const gitHub: Contributions[] = [
+  const days = fromGitHub([
     summaryChunk(
       [
         ["2024-06-01", 1],
@@ -224,13 +224,7 @@ test("Calendar should link PRs from paginated second chunk", () => {
       { prs: prNodes([["2024-06-01", 1]]) },
     ),
     paginatedChunk({ prs: prNodes([["2024-06-15", 2]]) }),
-  ];
-
-  const days = Calendar.fromContributions({
-    gitHub,
-    endDate: new Date(2024, 11, 31),
-    years: 1,
-  }).daysByDate();
+  ]).daysByDate();
 
   const june15 = days.get("2024-06-15")!;
   assertContributionCount(june15, 1, "second chunk");
@@ -244,7 +238,7 @@ test("Calendar should link PRs from paginated second chunk", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 test("Calendar should link PR reviews from paginated second chunk", () => {
-  const gitHub: Contributions[] = [
+  const days = fromGitHub([
     summaryChunk(
       [
         ["2024-06-01", 1],
@@ -253,13 +247,7 @@ test("Calendar should link PR reviews from paginated second chunk", () => {
       { reviews: reviewNodes([["2024-06-01", 1]]) },
     ),
     paginatedChunk({ reviews: reviewNodes([["2024-06-15", 2]]) }),
-  ];
-
-  const days = Calendar.fromContributions({
-    gitHub,
-    endDate: new Date(2024, 11, 31),
-    years: 1,
-  }).daysByDate();
+  ]).daysByDate();
 
   const june15 = days.get("2024-06-15")!;
   assertContributionCount(june15, 1, "second chunk");
@@ -276,34 +264,33 @@ test("Calendar should link PR reviews from paginated second chunk", () => {
 // by the lock set at the start of that year's summary. This test covers both
 // the most recent year (2024) and an older year (2023).
 test("Calendar should link paginated events across multiple years", () => {
-  const gitHub: Contributions[] = [
-    // Year 0 (2024): page 1 — has summary, first event.
-    summaryChunk(
-      [
-        ["2024-06-01", 1],
-        ["2024-06-15", 1],
-      ],
-      { commits: commitsEntry([["2024-06-01", 1]]) },
-    ),
-    // Year 0 (2024): page 2 — no summary, second event for the same year.
-    paginatedChunk({ commits: commitsEntry([["2024-06-15", 1]]) }),
-    // Year 1 (2023): page 1 — has summary, first event.
-    summaryChunk(
-      [
-        ["2023-06-01", 1],
-        ["2023-06-15", 1],
-      ],
-      { commits: commitsEntry([["2023-06-01", 1]]) },
-    ),
-    // Year 1 (2023): page 2 — no summary, second event for the older year.
-    paginatedChunk({ commits: commitsEntry([["2023-06-15", 1]]) }),
-  ];
-
-  const days = Calendar.fromContributions({
-    gitHub,
-    endDate: new Date(2024, 11, 31),
-    years: 2,
-  }).daysByDate();
+  const days = fromGitHub(
+    [
+      // Year 0 (2024): page 1 — has summary, first event.
+      summaryChunk(
+        [
+          ["2024-06-01", 1],
+          ["2024-06-15", 1],
+        ],
+        { commits: commitsEntry([["2024-06-01", 1]]) },
+      ),
+      // Year 0 (2024): page 2 — no summary, second event for the same year.
+      paginatedChunk({ commits: commitsEntry([["2024-06-15", 1]]) }),
+      // Year 1 (2023): page 1 — has summary, first event.
+      summaryChunk(
+        [
+          ["2023-06-01", 1],
+          ["2023-06-15", 1],
+        ],
+        { commits: commitsEntry([["2023-06-01", 1]]) },
+      ),
+      // Year 1 (2023): page 2 — no summary, second event for the older year.
+      paginatedChunk({ commits: commitsEntry([["2023-06-15", 1]]) }),
+    ],
+    {
+      years: 2,
+    },
+  ).daysByDate();
 
   for (const dateStr of [
     "2024-06-01",
@@ -331,27 +318,26 @@ test("Calendar should not double-count via paginated chunks at year boundaries",
   // Year 1 (2023): summary also covers 2024-06-01 (overlap, GitHub quirk).
   // Year 1's paginated page has an event for 2024-06-01.
   // That event must NOT be added on top of what year 0 already recorded.
-  const gitHub: Contributions[] = [
-    summaryChunk([["2024-06-01", 2]], {
-      commits: commitsEntry([["2024-06-01", 2]]),
-    }),
-    // Year 1 summary also covers the boundary day (GitHub overlap quirk).
-    summaryChunk(
-      [
-        ["2023-06-01", 1],
-        ["2024-06-01", 2],
-      ],
-      { commits: commitsEntry([["2023-06-01", 1]]) },
-    ),
-    // Year 1 paginated page — the boundary day event must not be added again.
-    paginatedChunk({ commits: commitsEntry([["2024-06-01", 2]]) }),
-  ];
-
-  const days = Calendar.fromContributions({
-    gitHub,
-    endDate: new Date(2024, 11, 31),
-    years: 2,
-  }).daysByDate();
+  const days = fromGitHub(
+    [
+      summaryChunk([["2024-06-01", 2]], {
+        commits: commitsEntry([["2024-06-01", 2]]),
+      }),
+      // Year 1 summary also covers the boundary day (GitHub overlap quirk).
+      summaryChunk(
+        [
+          ["2023-06-01", 1],
+          ["2024-06-01", 2],
+        ],
+        { commits: commitsEntry([["2023-06-01", 1]]) },
+      ),
+      // Year 1 paginated page — the boundary day event must not be added again.
+      paginatedChunk({ commits: commitsEntry([["2024-06-01", 2]]) }),
+    ],
+    {
+      years: 2,
+    },
+  ).daysByDate();
 
   const boundaryDay = days.get("2024-06-01")!;
   assertContributionCount(boundaryDay, 2);
