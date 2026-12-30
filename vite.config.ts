@@ -57,8 +57,10 @@ export default defineConfig({
     },
   },
   test: {
-    globals: true,
+    // Fixture data is in America/Los_Angeles
+    env: { TZ: "America/Los_Angeles" },
     environment: "happy-dom",
+    globals: true,
     include: ["src/**/*.test.?(c|m)[jt]s?(x)"],
   },
 });
